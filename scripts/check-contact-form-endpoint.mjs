@@ -124,6 +124,12 @@ assert.match(
   'Contact API should send one Resend email to all parsed recipients',
 );
 
+assert.doesNotMatch(
+  contactFunction,
+  /cc:|bcc:/,
+  'Contact API should not CC or BCC the customer on internal enquiry emails',
+);
+
 assert.match(
   contactFunction,
   /GOOGLE_SHEET_WEBHOOK_URL/,
@@ -148,6 +154,30 @@ assert.match(
   'Contact API should use the required email subject',
 );
 
+assert.match(
+  contactFunction,
+  /Thank you for contacting HealthStrat/,
+  'Contact API should use the required customer auto-reply subject',
+);
+
+assert.match(
+  contactFunction,
+  /Thank you for your enquiry\.[\s\S]*3–5 working days[\s\S]*Best regards,[\s\S]*HealthStrat Consulting/,
+  'Contact API should include the required customer auto-reply message',
+);
+
+assert.match(
+  contactFunction,
+  /sendCustomerAutoReply\(\{ apiKey, customerEmail: submission\.email, customerName: submission\.name \}\)/,
+  'Contact API should send a separate customer auto-reply to the submitted email address',
+);
+
+assert.match(
+  contactFunction,
+  /isValidEmail\(customerEmail\)/,
+  'Contact API should validate the submitted customer email before sending the auto-reply',
+);
+
 for (const label of ['Name', 'Email/Gmail', 'WhatsApp', 'Message/Contact Us', 'Page URL', 'Submitted timestamp']) {
   assert.match(contactFunction, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Email body should include ${label}`);
 }
@@ -170,8 +200,14 @@ assert.match(
 
 assert.match(
   contactFunction,
-  /if \(!resendResult\.ok && !sheetResult\.ok\)[\s\S]*DELIVERY_ERROR_MESSAGE/,
-  'Contact API should only return the contact delivery error when both delivery attempts fail',
+  /console\.error\('\[contact\] Customer auto-reply delivery failed:'[\s\S]*autoReplyResult\.error/,
+  'Contact API should clearly log customer auto-reply failures',
+);
+
+assert.match(
+  contactFunction,
+  /if \(!internalEmailResult\.ok && !sheetResult\.ok\)[\s\S]*DELIVERY_ERROR_MESSAGE/,
+  'Contact API should only return the contact delivery error when both internal email and Google Sheet delivery attempts fail',
 );
 
 assert.match(

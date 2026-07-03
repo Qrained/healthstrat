@@ -1,6 +1,7 @@
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const FROM_EMAIL = 'HealthStrat Website <no-reply@locus-t.com.my>';
 const SUBJECT = 'New HealthStrat Website Enquiry';
+const CUSTOMER_REPLY_SUBJECT = 'Thank you for contacting HealthStrat';
 const DELIVERY_ERROR_MESSAGE = 'There was a problem sending your message. Please try again or email healthstrat.consult@gmail.com directly.';
 
 function jsonResponse(body, status = 200) {
@@ -59,6 +60,19 @@ function buildEmailBody(submission) {
   };
 }
 
+function buildCustomerAutoReplyBody(customerName) {
+  const name = cleanValue(customerName) || 'there';
+  const text = `Hi ${name},
+
+Thank you for your enquiry. We have received your message and will get back to you within 3–5 working days.
+
+Best regards,
+HealthStrat Consulting`;
+  const html = `<p>Hi ${escapeHtml(name)},</p><p>Thank you for your enquiry. We have received your message and will get back to you within 3–5 working days.</p><p>Best regards,<br>HealthStrat Consulting</p>`;
+
+  return { text, html };
+}
+
 function formatDeliveryError(responseText) {
   const cleaned = cleanValue(responseText);
   return cleaned ? cleaned.slice(0, 500) : 'No response body';
@@ -69,6 +83,10 @@ function parseRecipientEmails(value) {
     .split(',')
     .map((email) => email.trim())
     .filter(Boolean);
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanValue(email));
 }
 
 async function readFields(request) {
@@ -91,7 +109,7 @@ function validateFields(fields) {
     return 'Please complete all required fields.';
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
+  if (!isValidEmail(fields.email)) {
     return 'Please enter a valid email address.';
   }
 
@@ -116,20 +134,25 @@ export async function onRequestPost({ request, env }) {
   }
 
   const submission = buildSubmission(fields);
-  const [resendResult, sheetResult] = await Promise.all([
+  const [internalEmailResult, sheetResult, autoReplyResult] = await Promise.all([
     sendResendEmail({ apiKey, toEmails, submission }),
     sendGoogleSheetWebhook({ sheetWebhookUrl, submission }),
+    sendCustomerAutoReply({ apiKey, customerEmail: submission.email, customerName: submission.name }),
   ]);
 
-  if (!resendResult.ok) {
-    console.error('[contact] Resend email delivery failed:', resendResult.error);
+  if (!internalEmailResult.ok) {
+    console.error('[contact] Resend email delivery failed:', internalEmailResult.error);
   }
 
   if (!sheetResult.ok) {
     console.error('[contact] Google Sheet webhook delivery failed:', sheetResult.error);
   }
 
-  if (!resendResult.ok && !sheetResult.ok) {
+  if (!autoReplyResult.ok) {
+    console.error('[contact] Customer auto-reply delivery failed:', autoReplyResult.error);
+  }
+
+  if (!internalEmailResult.ok && !sheetResult.ok) {
     return jsonResponse({ ok: false, message: DELIVERY_ERROR_MESSAGE }, 502);
   }
 
@@ -167,6 +190,46 @@ async function sendResendEmail({ apiKey, toEmails, submission }) {
     return {
       ok: false,
       error: `Resend returned ${response.status}: ${formatDeliveryError(await response.text())}`,
+    };
+  }
+
+  return { ok: true };
+}
+
+async function sendCustomerAutoReply({ apiKey, customerEmail, customerName }) {
+  if (!apiKey) {
+    return { ok: false, error: 'Missing RESEND_API_KEY.' };
+  }
+
+  if (!isValidEmail(customerEmail)) {
+    return { ok: false, error: 'Missing or invalid customer email address.' };
+  }
+
+  let response;
+  try {
+    const emailBody = buildCustomerAutoReplyBody(customerName);
+    response = await fetch(RESEND_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: FROM_EMAIL,
+        to: customerEmail,
+        subject: CUSTOMER_REPLY_SUBJECT,
+        text: emailBody.text,
+        html: emailBody.html,
+      }),
+    });
+  } catch (error) {
+    return { ok: false, error: error?.message || 'Customer auto-reply request failed.' };
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error: `Customer auto-reply returned ${response.status}: ${formatDeliveryError(await response.text())}`,
     };
   }
 
