@@ -168,24 +168,35 @@ assert.match(
 
 for (const expected of [
   'HealthStrat',
+  'LOGO_URL',
+  'healthstrat_logo_nav_text.png',
   'New Website Enquiry',
   'Priority',
   'Source: HealthStrat Website',
   'Service Interest',
   'Reply to Customer',
-  'View Submission',
   'border-radius: 8px',
 ]) {
   assert.match(contactFunction, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Internal enquiry email should include shadcn-style layout content: ${expected}`);
 }
 
+assert.doesNotMatch(
+  contactFunction,
+  /View Submission/,
+  'Internal enquiry email should not include the View Submission action',
+);
+
 for (const expected of [
   'Thank you for contacting HealthStrat',
+  'LOGO_URL',
+  'healthstrat_logo_nav_text.png',
   '3–5 working days',
   'Your enquiry details',
   'Visit HealthStrat Website',
   'Email Us',
+  '&#9993;',
   'WhatsApp Us',
+  'WA',
   'border-radius: 8px',
 ]) {
   assert.match(contactFunction, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Customer auto-reply should include shadcn-style layout content: ${expected}`);

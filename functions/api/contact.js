@@ -7,6 +7,7 @@ const CONTACT_EMAIL = 'healthstrat.consult@gmail.com';
 const CONTACT_WHATSAPP = '+65 9117 6220';
 const CONTACT_WHATSAPP_URL = 'https://wa.me/6591176220';
 const FALLBACK_WEBSITE_URL = 'https://healthstrat.com.sg';
+const LOGO_URL = 'https://healthstratconsulting.com/assets/img/healthstrat_logo_nav_text.png';
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -79,9 +80,10 @@ function buildEmailShell({ preheader, eyebrow, date, reference, body }) {
                     <td style="vertical-align:middle;">
                       <table role="presentation" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td style="width:44px;height:44px;border:1px solid #cbd5e1;border-radius: 8px;text-align:center;color:#0f766e;font-size:22px;font-weight:700;">H</td>
-                          <td style="padding-left:14px;">
-                            <div style="font-size:20px;font-weight:700;letter-spacing:-0.01em;color:#0f172a;">HealthStrat</div>
+                          <td style="vertical-align:middle;">
+                            <img src="${LOGO_URL}" width="160" alt="HealthStrat" style="display:block;width:160px;max-width:160px;height:auto;border:0;">
+                          </td>
+                          <td style="padding-left:16px;vertical-align:middle;">
                             <div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(eyebrow)}</div>
                           </td>
                         </tr>
@@ -152,7 +154,6 @@ function buildEmailBody(submission) {
   const replySubject = encodeURIComponent('Re: HealthStrat enquiry');
   const replyBody = encodeURIComponent(`Hi ${cleanValue(submission.name)},\n\nThank you for contacting HealthStrat.`);
   const replyHref = `mailto:${encodeURIComponent(submission.email)}?subject=${replySubject}&body=${replyBody}`;
-  const viewHref = cleanValue(submission.page_url) || FALLBACK_WEBSITE_URL;
 
   const body = `
             <tr>
@@ -170,11 +171,8 @@ function buildEmailBody(submission) {
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius: 8px;border-collapse:separate;border-spacing:0;overflow:hidden;">${htmlRows}</table>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:16px;">
                   <tr>
-                    <td style="padding:0 6px 0 0;">
+                    <td style="padding:0;">
                       <a href="${escapeAttribute(replyHref)}" style="display:block;border:1px solid #0f766e;border-radius: 8px;color:#0f766e;text-decoration:none;text-align:center;font-size:14px;font-weight:700;padding:12px 14px;">Reply to Customer</a>
-                    </td>
-                    <td style="padding:0 0 0 6px;">
-                      <a href="${escapeAttribute(viewHref)}" style="display:block;border:1px solid #0f766e;border-radius: 8px;color:#0f766e;text-decoration:none;text-align:center;font-size:14px;font-weight:700;padding:12px 14px;">View Submission</a>
                     </td>
                   </tr>
                 </table>
@@ -230,12 +228,26 @@ HealthStrat Consulting`;
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e2e8f0;padding-top:16px;">
                   <tr>
                     <td width="50%" style="padding:0 14px 0 0;font-size:13px;line-height:1.5;color:#334155;">
-                      <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">Email Us</div>
-                      <a href="mailto:${CONTACT_EMAIL}" style="color:#334155;text-decoration:none;">${CONTACT_EMAIL}</a>
+                      <table role="presentation" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td style="width:34px;height:34px;border:1px solid #cbd5e1;border-radius: 8px;text-align:center;color:#0f766e;font-size:18px;line-height:34px;">&#9993;</td>
+                          <td style="padding-left:10px;font-size:13px;line-height:1.5;color:#334155;">
+                            <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">Email Us</div>
+                            <a href="mailto:${CONTACT_EMAIL}" style="color:#334155;text-decoration:none;">${CONTACT_EMAIL}</a>
+                          </td>
+                        </tr>
+                      </table>
                     </td>
                     <td width="50%" style="padding:0 0 0 14px;border-left:1px solid #e2e8f0;font-size:13px;line-height:1.5;color:#334155;">
-                      <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">WhatsApp Us</div>
-                      <a href="${CONTACT_WHATSAPP_URL}" style="color:#334155;text-decoration:none;">${CONTACT_WHATSAPP}</a>
+                      <table role="presentation" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td style="width:34px;height:34px;border:1px solid #cbd5e1;border-radius: 8px;text-align:center;color:#0f766e;font-size:11px;line-height:34px;font-weight:700;">WA</td>
+                          <td style="padding-left:10px;font-size:13px;line-height:1.5;color:#334155;">
+                            <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">WhatsApp Us</div>
+                            <a href="${CONTACT_WHATSAPP_URL}" style="color:#334155;text-decoration:none;">${CONTACT_WHATSAPP}</a>
+                          </td>
+                        </tr>
+                      </table>
                     </td>
                   </tr>
                 </table>
