@@ -170,6 +170,7 @@ for (const expected of [
   'HealthStrat',
   'LOGO_URL',
   'healthstrat_logo_nav_text.png',
+  'padding-top:6px',
   'New Website Enquiry',
   'Priority',
   'Source: HealthStrat Website',
@@ -190,17 +191,24 @@ for (const expected of [
   'Thank you for contacting HealthStrat',
   'LOGO_URL',
   'healthstrat_logo_nav_text.png',
+  'padding-top:6px',
   '3–5 working days',
   'Your enquiry details',
   'Visit HealthStrat Website',
+  'EMAIL_ICON_URL',
+  'WHATSAPP_ICON_URL',
   'Email Us',
-  '&#9993;',
   'WhatsApp Us',
-  'WA',
   'border-radius: 8px',
 ]) {
   assert.match(contactFunction, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Customer auto-reply should include shadcn-style layout content: ${expected}`);
 }
+
+assert.doesNotMatch(
+  contactFunction,
+  /&#9993;|>WA</,
+  'Customer auto-reply footer should use real icon images instead of text placeholders',
+);
 
 assert.match(
   contactFunction,

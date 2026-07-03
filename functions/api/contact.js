@@ -8,6 +8,8 @@ const CONTACT_WHATSAPP = '+65 9117 6220';
 const CONTACT_WHATSAPP_URL = 'https://wa.me/6591176220';
 const FALLBACK_WEBSITE_URL = 'https://healthstrat.com.sg';
 const LOGO_URL = 'https://healthstratconsulting.com/assets/img/healthstrat_logo_nav_text.png';
+const EMAIL_ICON_URL = 'https://img.icons8.com/ios-glyphs/48/0f766e/new-post.png';
+const WHATSAPP_ICON_URL = 'https://img.icons8.com/ios-filled/50/0f766e/whatsapp.png';
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -83,9 +85,9 @@ function buildEmailShell({ preheader, eyebrow, date, reference, body }) {
                           <td style="vertical-align:middle;">
                             <img src="${LOGO_URL}" width="160" alt="HealthStrat" style="display:block;width:160px;max-width:160px;height:auto;border:0;">
                           </td>
-                          <td style="padding-left:16px;vertical-align:middle;">
-                            <div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(eyebrow)}</div>
-                          </td>
+                        </tr>
+                        <tr>
+                          <td style="padding-top:6px;font-size:12px;color:#64748b;line-height:1.4;">${escapeHtml(eyebrow)}</td>
                         </tr>
                       </table>
                     </td>
@@ -230,7 +232,9 @@ HealthStrat Consulting`;
                     <td width="50%" style="padding:0 14px 0 0;font-size:13px;line-height:1.5;color:#334155;">
                       <table role="presentation" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td style="width:34px;height:34px;border:1px solid #cbd5e1;border-radius: 8px;text-align:center;color:#0f766e;font-size:18px;line-height:34px;">&#9993;</td>
+                          <td style="width:34px;height:34px;border:1px solid #cbd5e1;border-radius: 8px;text-align:center;">
+                            <img src="${EMAIL_ICON_URL}" width="18" height="18" alt="Email" style="display:inline-block;width:18px;height:18px;border:0;margin-top:8px;">
+                          </td>
                           <td style="padding-left:10px;font-size:13px;line-height:1.5;color:#334155;">
                             <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">Email Us</div>
                             <a href="mailto:${CONTACT_EMAIL}" style="color:#334155;text-decoration:none;">${CONTACT_EMAIL}</a>
@@ -241,7 +245,9 @@ HealthStrat Consulting`;
                     <td width="50%" style="padding:0 0 0 14px;border-left:1px solid #e2e8f0;font-size:13px;line-height:1.5;color:#334155;">
                       <table role="presentation" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td style="width:34px;height:34px;border:1px solid #cbd5e1;border-radius: 8px;text-align:center;color:#0f766e;font-size:11px;line-height:34px;font-weight:700;">WA</td>
+                          <td style="width:34px;height:34px;border:1px solid #cbd5e1;border-radius: 8px;text-align:center;">
+                            <img src="${WHATSAPP_ICON_URL}" width="18" height="18" alt="WhatsApp" style="display:inline-block;width:18px;height:18px;border:0;margin-top:8px;">
+                          </td>
                           <td style="padding-left:10px;font-size:13px;line-height:1.5;color:#334155;">
                             <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">WhatsApp Us</div>
                             <a href="${CONTACT_WHATSAPP_URL}" style="color:#334155;text-decoration:none;">${CONTACT_WHATSAPP}</a>
