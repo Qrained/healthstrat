@@ -166,9 +166,34 @@ assert.match(
   'Contact API should include the required customer auto-reply message',
 );
 
+for (const expected of [
+  'HealthStrat',
+  'New Website Enquiry',
+  'Priority',
+  'Source: HealthStrat Website',
+  'Service Interest',
+  'Reply to Customer',
+  'View Submission',
+  'border-radius: 8px',
+]) {
+  assert.match(contactFunction, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Internal enquiry email should include shadcn-style layout content: ${expected}`);
+}
+
+for (const expected of [
+  'Thank you for contacting HealthStrat',
+  '3–5 working days',
+  'Your enquiry details',
+  'Visit HealthStrat Website',
+  'Email Us',
+  'WhatsApp Us',
+  'border-radius: 8px',
+]) {
+  assert.match(contactFunction, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Customer auto-reply should include shadcn-style layout content: ${expected}`);
+}
+
 assert.match(
   contactFunction,
-  /sendCustomerAutoReply\(\{ apiKey, customerEmail: submission\.email, customerName: submission\.name \}\)/,
+  /sendCustomerAutoReply\(\{ apiKey, customerEmail: submission\.email, submission \}\)/,
   'Contact API should send a separate customer auto-reply to the submitted email address',
 );
 
