@@ -64,6 +64,13 @@ function formatDeliveryError(responseText) {
   return cleaned ? cleaned.slice(0, 500) : 'No response body';
 }
 
+function parseRecipientEmails(value) {
+  return cleanValue(value)
+    .split(',')
+    .map((email) => email.trim())
+    .filter(Boolean);
+}
+
 async function readFields(request) {
   const contentType = request.headers.get('content-type') || '';
   const body = contentType.includes('application/json')
@@ -93,7 +100,7 @@ function validateFields(fields) {
 
 export async function onRequestPost({ request, env }) {
   const apiKey = env.RESEND_API_KEY;
-  const toEmail = env.RESEND_TO_EMAIL;
+  const toEmails = parseRecipientEmails(env.RESEND_TO_EMAILS || env.RESEND_TO_EMAIL);
   const sheetWebhookUrl = env.GOOGLE_SHEET_WEBHOOK_URL;
 
   let fields;
@@ -110,7 +117,7 @@ export async function onRequestPost({ request, env }) {
 
   const submission = buildSubmission(fields);
   const [resendResult, sheetResult] = await Promise.all([
-    sendResendEmail({ apiKey, toEmail, submission }),
+    sendResendEmail({ apiKey, toEmails, submission }),
     sendGoogleSheetWebhook({ sheetWebhookUrl, submission }),
   ]);
 
@@ -129,9 +136,9 @@ export async function onRequestPost({ request, env }) {
   return jsonResponse({ ok: true });
 }
 
-async function sendResendEmail({ apiKey, toEmail, submission }) {
-  if (!apiKey || !toEmail) {
-    return { ok: false, error: 'Missing RESEND_API_KEY or RESEND_TO_EMAIL.' };
+async function sendResendEmail({ apiKey, toEmails, submission }) {
+  if (!apiKey || !toEmails.length) {
+    return { ok: false, error: 'Missing RESEND_API_KEY or RESEND_TO_EMAILS/RESEND_TO_EMAIL.' };
   }
 
   let response;
@@ -145,7 +152,7 @@ async function sendResendEmail({ apiKey, toEmail, submission }) {
       },
       body: JSON.stringify({
         from: FROM_EMAIL,
-        to: [toEmail],
+        to: toEmails,
         reply_to: submission.email,
         subject: SUBJECT,
         text: emailBody.text,

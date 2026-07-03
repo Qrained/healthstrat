@@ -108,6 +108,24 @@ assert.match(
 
 assert.match(
   contactFunction,
+  /RESEND_TO_EMAILS \|\| env\.RESEND_TO_EMAIL/,
+  'Contact API should prefer RESEND_TO_EMAILS and fall back to RESEND_TO_EMAIL',
+);
+
+assert.match(
+  contactFunction,
+  /function parseRecipientEmails\([^)]*\)[\s\S]*\.split\(','\)[\s\S]*\.map\(\(email\) => email\.trim\(\)\)[\s\S]*\.filter\(Boolean\)/,
+  'Contact API should split comma-separated recipient emails and trim spaces',
+);
+
+assert.match(
+  contactFunction,
+  /to: toEmails/,
+  'Contact API should send one Resend email to all parsed recipients',
+);
+
+assert.match(
+  contactFunction,
   /GOOGLE_SHEET_WEBHOOK_URL/,
   'Contact API should read the Google Sheet webhook URL from environment variables',
 );
