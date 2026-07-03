@@ -59,11 +59,6 @@
     "width": 1440,
     "height": 960
   },
-  "/assets/img/healthstrat/generated/slot-cta-partnership-banner.png": {
-    "optimized": "/assets/img/healthstrat/generated/slot-cta-partnership-banner.webp",
-    "width": 1440,
-    "height": 576
-  },
   "/assets/img/for_ain_extracted_images/healthstrat_extracted_images/dr-prema-contact-landscape.png": {
     "optimized": "/assets/img/for_ain_extracted_images/healthstrat_extracted_images/dr-prema-contact-landscape.webp",
     "width": 1672,
@@ -98,6 +93,11 @@
     "optimized": "/assets/img/healthstrat/generated/service-community-ageing-care.webp",
     "width": 1440,
     "height": 960
+  },
+  "/assets/img/healthstrat/generated/slot-cta-partnership-banner.png": {
+    "optimized": "/assets/img/healthstrat/generated/slot-cta-partnership-banner.webp",
+    "width": 1440,
+    "height": 576
   },
   "/assets/img/others/snow.png": {
     "optimized": "/assets/img/others/snow.webp",

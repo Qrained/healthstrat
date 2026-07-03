@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const contactHtml = fs.readFileSync('contact.html', 'utf-8');
+const mainJs = fs.readFileSync('public/assets/js/main.js', 'utf-8');
+const styleCss = fs.readFileSync('public/assets/css/style.css', 'utf-8');
+assert.ok(fs.existsSync('functions/api/contact.js'), 'Contact API function should exist at functions/api/contact.js');
+const contactFunction = fs.readFileSync('functions/api/contact.js', 'utf-8');
+const gitignore = fs.readFileSync('.gitignore', 'utf-8');
+
+assert.match(
+  contactHtml,
+  /<form[^>]+id="cs_form"[^>]+action="\/api\/contact"[^>]+method="POST"/,
+  'Contact form should submit to the first-party contact API route',
+);
+
+assert.doesNotMatch(
+  contactHtml,
+  /script\.google\.com\/macros|api\.web3forms\.com|name="access_key"|name="from_name"/,
+  'Contact form should not include Google Apps Script or Web3Forms configuration',
+);
+
+assert.doesNotMatch(
+  `${contactHtml}\n${mainJs}`,
+  /RESEND_API_KEY|re_[A-Za-z0-9_-]+/,
+  'Frontend files should not expose Resend environment variables or API keys',
+);
+
+assert.match(
+  contactHtml,
+  /name="name"[\s\S]*name="email"[\s\S]*name="whatsapp"[\s\S]*name="message"/,
+  'Contact form should collect name, email, whatsapp, and message fields',
+);
+
+assert.doesNotMatch(contactHtml, /name="full-name"/, 'Contact form should submit the name field as "name"');
+
+assert.match(
+  contactHtml,
+  /id="cs_result"[^>]+aria-live="polite"/,
+  'Contact form should provide an accessible status area for submission feedback',
+);
+
+assert.doesNotMatch(
+  contactHtml,
+  /<form[^>]+id="cs_form"[^>]+action="mailto:/,
+  'Contact form should not use mailto because it depends on the visitor email client',
+);
+
+assert.match(
+  mainJs,
+  /function contactFormInit\(\)/,
+  'Contact form should have JavaScript submission handling',
+);
+
+assert.match(
+  mainJs,
+  /fetch\(\$form\.attr\('action'\), \{[\s\S]*method: 'POST'/,
+  'Contact form should submit asynchronously to its configured endpoint',
+);
+
+assert.match(
+  mainJs,
+  /var formData = new FormData\(\$form\[0\]\);[\s\S]*formData\.set\('page_url', window\.location\.href\);[\s\S]*body: formData/,
+  'Contact form should submit FormData including page_url',
+);
+
+assert.doesNotMatch(
+  mainJs,
+  /mode: 'no-cors'/,
+  'Contact form should not use no-cors with the first-party API route',
+);
+
+assert.match(
+  mainJs,
+  /response\.json\(\)|Accept: 'application\/json'/,
+  'Contact form should read the first-party API response for success and errors',
+);
+
+assert.match(
+  mainJs,
+  /Thank you\. Your message has been sent and HealthStrat will get back to you soon\./,
+  'Contact form should show a success message after submission',
+);
+
+assert.match(
+  mainJs,
+  /There was a problem sending your message\. Please try again or email healthstrat\.consult@gmail\.com directly\./,
+  'Contact form should show an actionable error message after failed submission',
+);
+
+assert.match(
+  styleCss,
+  /#cs_result[\s\S]*?\.cs_form_result_success[\s\S]*?\.cs_form_result_error/,
+  'Contact form status messages should have success and error styles',
+);
+
+assert.match(
+  contactFunction,
+  /export async function onRequestPost\(/,
+  'Cloudflare Pages Function should expose a POST handler',
+);
+
+assert.match(
+  contactFunction,
+  /RESEND_API_KEY[\s\S]*RESEND_TO_EMAIL/,
+  'Contact API should read Resend configuration from environment variables',
+);
+
+assert.match(
+  contactFunction,
+  /GOOGLE_SHEET_WEBHOOK_URL/,
+  'Contact API should read the Google Sheet webhook URL from environment variables',
+);
+
+assert.match(
+  contactFunction,
+  /https:\/\/api\.resend\.com\/emails/,
+  'Contact API should send email through Resend',
+);
+
+assert.match(
+  contactFunction,
+  /HealthStrat Website <no-reply@locus-t\.com\.my>/,
+  'Contact API should use the verified Resend sender',
+);
+
+assert.match(
+  contactFunction,
+  /New HealthStrat Website Enquiry/,
+  'Contact API should use the required email subject',
+);
+
+for (const label of ['Name', 'Email/Gmail', 'WhatsApp', 'Message/Contact Us', 'Page URL', 'Submitted timestamp']) {
+  assert.match(contactFunction, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Email body should include ${label}`);
+}
+
+for (const field of ['name', 'email', 'gmail', 'whatsapp', 'message', 'contact', 'page_url', 'submitted']) {
+  assert.match(contactFunction, new RegExp(`${field}:`), `Google Sheet payload should include ${field}`);
+}
+
+assert.match(
+  contactFunction,
+  /sendGoogleSheetWebhook[\s\S]*URLSearchParams/,
+  'Contact API should send form-compatible data to the Google Sheet webhook',
+);
+
+assert.match(
+  contactFunction,
+  /console\.error\('\[contact\] Google Sheet webhook delivery failed:'[\s\S]*sheetResult\.error/,
+  'Contact API should clearly log Google Sheet delivery failures',
+);
+
+assert.match(
+  contactFunction,
+  /if \(!resendResult\.ok && !sheetResult\.ok\)[\s\S]*DELIVERY_ERROR_MESSAGE/,
+  'Contact API should only return the contact delivery error when both delivery attempts fail',
+);
+
+assert.match(
+  gitignore,
+  /^\.dev\.vars$/m,
+  'Local Cloudflare secret file .dev.vars should be ignored',
+);

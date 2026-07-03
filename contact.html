@@ -210,14 +210,10 @@
             <div class="cs_height_15 cs_height_lg_15"></div>
             <p class="cs_section_text cs_fs_18 text-center mb-0">Send us a note and we will get back to you with thoughtful, practical support for your healthcare goals.</p>
             <div class="cs_height_40 cs_height_lg_30"></div>
-            <form id="cs_form" action="mailto:healthstrat.consult@gmail.com" method="POST">
-              <input type="hidden" name="access_key" value="6d7bc3fc-6190-43c5-8298-89ac5ef7494f">
-              <input type="checkbox" name="botcheck" style="display: none;">
-              <!-- Optional: Can be type="hidden" or type="text" for subject -->
-              <input type="hidden" name="subject" value="HealthStrat Contact Us">
+            <form id="cs_form" action="/api/contact" method="POST">
               <label class="cs_primary_color cs_fs_18 cs_medium">Your full name *</label>
               <div class="cs_height_5 cs_height_lg_5"></div>
-              <input type="text" class="cs_form_field_3" name="full-name" placeholder="Your full name" required>
+              <input type="text" class="cs_form_field_3" name="name" placeholder="Your full name" required>
               <div class="cs_height_40 cs_height_lg_20"></div>
               <label class="cs_primary_color cs_fs_18 cs_medium">Gmail *</label>
               <div class="cs_height_5 cs_height_lg_5"></div>
@@ -246,7 +242,7 @@
                   </i>
                 </span>               
               </button>
-              <div id="cs_result"></div>
+              <div id="cs_result" aria-live="polite"></div>
             </form>
           </div>
         </div>

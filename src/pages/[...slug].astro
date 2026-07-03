@@ -3,6 +3,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const siteUrl = 'https://healthstrat.pages.dev';
+const gtmContainerId = 'GTM-5KQ6BZ6D';
+
+const googleTagManagerScript = `<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${gtmContainerId}');</script>
+<!-- End Google Tag Manager -->`;
+
+const googleTagManagerNoScript = `<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${gtmContainerId}"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->`;
 
 const pageMeta = {
   'index.html': {
@@ -286,6 +300,14 @@ const expertiseCtaButtonStyles = `    <style id="healthstrat-expertise-cta-butto
     </style>`;
 
 let html = fs.readFileSync(pagePath, 'utf-8');
+
+if (!html.includes(`googletagmanager.com/gtm.js?id=${gtmContainerId}`)) {
+  html = html.replace(/<head\b[^>]*>/i, (match) => `${match}\n${googleTagManagerScript}`);
+}
+
+if (!html.includes(`googletagmanager.com/ns.html?id=${gtmContainerId}`)) {
+  html = html.replace(/<body\b[^>]*>/i, (match) => `${match}\n${googleTagManagerNoScript}`);
+}
 
 html = html
   .replaceAll('href="assets/', 'href="/assets/')

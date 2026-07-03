@@ -1,0 +1,200 @@
+const RESEND_ENDPOINT = 'https://api.resend.com/emails';
+const FROM_EMAIL = 'HealthStrat Website <no-reply@locus-t.com.my>';
+const SUBJECT = 'New HealthStrat Website Enquiry';
+const DELIVERY_ERROR_MESSAGE = 'There was a problem sending your message. Please try again or email healthstrat.consult@gmail.com directly.';
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+    },
+  });
+}
+
+function cleanValue(value) {
+  return String(value || '').trim();
+}
+
+function escapeHtml(value) {
+  return cleanValue(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildSubmission(fields) {
+  return {
+    name: fields.name,
+    email: fields.email,
+    gmail: fields.email,
+    whatsapp: fields.whatsapp,
+    message: fields.message,
+    contact: fields.message,
+    page_url: fields.pageUrl,
+    submitted: new Date().toISOString(),
+  };
+}
+
+function buildEmailBody(submission) {
+  const rows = [
+    ['Name', submission.name],
+    ['Email/Gmail', submission.email],
+    ['WhatsApp', submission.whatsapp],
+    ['Message/Contact Us', submission.message],
+    ['Page URL', submission.page_url],
+    ['Submitted timestamp', submission.submitted],
+  ];
+
+  const text = rows.map(([label, value]) => `${label}: ${cleanValue(value) || '-'}`).join('\n');
+  const htmlRows = rows
+    .map(([label, value]) => `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td>${escapeHtml(value) || '-'}</td></tr>`)
+    .join('');
+
+  return {
+    text,
+    html: `<table cellpadding="8" cellspacing="0" border="0">${htmlRows}</table>`,
+  };
+}
+
+function formatDeliveryError(responseText) {
+  const cleaned = cleanValue(responseText);
+  return cleaned ? cleaned.slice(0, 500) : 'No response body';
+}
+
+async function readFields(request) {
+  const contentType = request.headers.get('content-type') || '';
+  const body = contentType.includes('application/json')
+    ? await request.json()
+    : Object.fromEntries(await request.formData());
+
+  return {
+    name: cleanValue(body.name),
+    email: cleanValue(body.email),
+    whatsapp: cleanValue(body.whatsapp),
+    message: cleanValue(body.message),
+    pageUrl: cleanValue(body.page_url || body.pageUrl),
+  };
+}
+
+function validateFields(fields) {
+  if (!fields.name || !fields.email || !fields.whatsapp || !fields.message) {
+    return 'Please complete all required fields.';
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
+    return 'Please enter a valid email address.';
+  }
+
+  return '';
+}
+
+export async function onRequestPost({ request, env }) {
+  const apiKey = env.RESEND_API_KEY;
+  const toEmail = env.RESEND_TO_EMAIL;
+  const sheetWebhookUrl = env.GOOGLE_SHEET_WEBHOOK_URL;
+
+  let fields;
+  try {
+    fields = await readFields(request);
+  } catch (error) {
+    return jsonResponse({ ok: false, message: 'Please submit the form again.' }, 400);
+  }
+
+  const validationError = validateFields(fields);
+  if (validationError) {
+    return jsonResponse({ ok: false, message: validationError }, 400);
+  }
+
+  const submission = buildSubmission(fields);
+  const [resendResult, sheetResult] = await Promise.all([
+    sendResendEmail({ apiKey, toEmail, submission }),
+    sendGoogleSheetWebhook({ sheetWebhookUrl, submission }),
+  ]);
+
+  if (!resendResult.ok) {
+    console.error('[contact] Resend email delivery failed:', resendResult.error);
+  }
+
+  if (!sheetResult.ok) {
+    console.error('[contact] Google Sheet webhook delivery failed:', sheetResult.error);
+  }
+
+  if (!resendResult.ok && !sheetResult.ok) {
+    return jsonResponse({ ok: false, message: DELIVERY_ERROR_MESSAGE }, 502);
+  }
+
+  return jsonResponse({ ok: true });
+}
+
+async function sendResendEmail({ apiKey, toEmail, submission }) {
+  if (!apiKey || !toEmail) {
+    return { ok: false, error: 'Missing RESEND_API_KEY or RESEND_TO_EMAIL.' };
+  }
+
+  let response;
+  try {
+    const emailBody = buildEmailBody(submission);
+    response = await fetch(RESEND_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: FROM_EMAIL,
+        to: [toEmail],
+        reply_to: submission.email,
+        subject: SUBJECT,
+        text: emailBody.text,
+        html: emailBody.html,
+      }),
+    });
+  } catch (error) {
+    return { ok: false, error: error?.message || 'Resend request failed.' };
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error: `Resend returned ${response.status}: ${formatDeliveryError(await response.text())}`,
+    };
+  }
+
+  return { ok: true };
+}
+
+async function sendGoogleSheetWebhook({ sheetWebhookUrl, submission }) {
+  if (!sheetWebhookUrl) {
+    return { ok: false, error: 'Missing GOOGLE_SHEET_WEBHOOK_URL.' };
+  }
+
+  let response;
+  try {
+    const body = new URLSearchParams(submission);
+    response = await fetch(sheetWebhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      },
+      body,
+    });
+  } catch (error) {
+    return { ok: false, error: error?.message || 'Google Sheet webhook request failed.' };
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      error: `Google Sheet webhook returned ${response.status}: ${formatDeliveryError(await response.text())}`,
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function onRequestOptions() {
+  return new Response(null, { status: 204 });
+}

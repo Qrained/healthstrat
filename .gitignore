@@ -3,6 +3,8 @@ dist/
 .astro/
 .wrangler/
 .playwright-mcp/
+.codex/
 .DS_Store
+.dev.vars
 /assets/
 *.log

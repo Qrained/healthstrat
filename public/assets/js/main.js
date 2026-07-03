@@ -66,6 +66,7 @@
     hobbleEffect();
     scrollSliderActive();
     headerSearch();
+    contactFormInit();
 
     if ($.exists('.wow')) {
       new WOW().init();
@@ -298,6 +299,69 @@
         $('.cs_header_search_results').removeClass('active');
         $('.cs_header_search_form').removeClass('cs_search_active');
       }
+    });
+  }
+
+  /*--------------------------------------------------------------
+    Contact Form
+  --------------------------------------------------------------*/
+  function contactFormInit() {
+    var $form = $('#cs_form');
+    if (!$form.length) {
+      return;
+    }
+
+    var $result = $('#cs_result');
+    var $submit = $form.find('[type="submit"]');
+    var defaultMessage = 'There was a problem sending your message. Please try again or email healthstrat.consult@gmail.com directly.';
+
+    function setResult(type, message) {
+      $result
+        .removeClass('cs_form_result_success cs_form_result_error')
+        .addClass(type === 'success' ? 'cs_form_result_success' : 'cs_form_result_error')
+        .attr('role', 'status')
+        .text(message);
+    }
+
+    $form.on('submit', function (e) {
+      e.preventDefault();
+      $submit.prop('disabled', true).addClass('cs_form_submitting');
+      $result
+        .removeClass('cs_form_result_success cs_form_result_error')
+        .attr('role', 'status')
+        .text('Sending your message...');
+
+      var formData = new FormData($form[0]);
+      formData.set('page_url', window.location.href);
+
+      fetch($form.attr('action'), {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+        },
+        body: formData,
+      })
+        .then(function (response) {
+          return response.json().catch(function () {
+            return {};
+          }).then(function (data) {
+            if (!response.ok || !data.ok) {
+              throw new Error(data.message || defaultMessage);
+            }
+
+            return data;
+          });
+        })
+        .then(function () {
+          setResult('success', 'Thank you. Your message has been sent and HealthStrat will get back to you soon.');
+          $form[0].reset();
+        })
+        .catch(function (error) {
+          setResult('error', error.message || defaultMessage);
+        })
+        .finally(function () {
+          $submit.prop('disabled', false).removeClass('cs_form_submitting');
+        });
     });
   }
 

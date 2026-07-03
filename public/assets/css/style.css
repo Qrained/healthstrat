@@ -2109,6 +2109,27 @@ label {
   transition: all 0.3s ease;
 }
 
+#cs_result {
+  min-height: 24px;
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.5em;
+  text-align: center;
+}
+
+#cs_result.cs_form_result_success {
+  color: #2f9f44;
+}
+
+#cs_result.cs_form_result_error {
+  color: #c53535;
+}
+
+.cs_form_submitting {
+  cursor: wait;
+  opacity: 0.75;
+}
+
 .cs_contact_form_wrap {
   padding: 56px 56px 60px 56px;
 }
