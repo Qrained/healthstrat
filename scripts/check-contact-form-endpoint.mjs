@@ -5,8 +5,11 @@ const contactHtml = fs.readFileSync('contact.html', 'utf-8');
 const mainJs = fs.readFileSync('public/assets/js/main.js', 'utf-8');
 const styleCss = fs.readFileSync('public/assets/css/style.css', 'utf-8');
 assert.ok(fs.existsSync('functions/api/contact.js'), 'Contact API function should exist at functions/api/contact.js');
+assert.ok(fs.existsSync('thank-you.html'), 'Contact flow should include a dedicated thank-you page');
 const contactFunction = fs.readFileSync('functions/api/contact.js', 'utf-8');
+const thankYouHtml = fs.readFileSync('thank-you.html', 'utf-8');
 const gitignore = fs.readFileSync('.gitignore', 'utf-8');
+const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf-8'));
 
 assert.match(
   contactHtml,
@@ -84,6 +87,12 @@ assert.match(
 
 assert.match(
   mainJs,
+  /URLSearchParams[\s\S]*name[\s\S]*email[\s\S]*whatsapp[\s\S]*message[\s\S]*window\.location\.assign\('thank-you\.html\?'/,
+  'Contact form should redirect successful submissions to the thank-you page with the submitted summary',
+);
+
+assert.match(
+  mainJs,
   /There was a problem sending your message\. Please try again or email healthstrat\.consult@gmail\.com directly\./,
   'Contact form should show an actionable error message after failed submission',
 );
@@ -144,7 +153,7 @@ assert.match(
 
 assert.match(
   contactFunction,
-  /HealthStrat Website <no-reply@locus-t\.com\.my>/,
+  /HealthStrat <no-reply@locus-t\.com\.my>/,
   'Contact API should use the verified Resend sender',
 );
 
@@ -195,8 +204,6 @@ for (const expected of [
   '3–5 working days',
   'Your enquiry details',
   'Visit HealthStrat Website',
-  'EMAIL_ICON_URL',
-  'WHATSAPP_ICON_URL',
   'Email Us',
   'WhatsApp Us',
   'border-radius: 8px',
@@ -206,8 +213,14 @@ for (const expected of [
 
 assert.doesNotMatch(
   contactFunction,
-  /&#9993;|>WA</,
-  'Customer auto-reply footer should use real icon images instead of text placeholders',
+  /EMAIL_ICON_URL|WHATSAPP_ICON_URL|EMAIL_ICON_CID|WHATSAPP_ICON_CID|EMAIL_ICON_BASE64|WHATSAPP_ICON_BASE64|cid:|healthstrat-email-icon\.png|whatsapp-logo-vecteezy\.png|freeiconspng\.com|vecteezy\.com|&#9993;|&#9742;|aria-label="Email"|aria-label="WhatsApp"|>MAIL<\/div>|>WA<\/div>/,
+  'Customer auto-reply footer should not include contact icons, remote images, attachments, or emoji-rendered icon fallbacks',
+);
+
+assert.doesNotMatch(
+  contactFunction,
+  /attachments: emailBody\.attachments/,
+  'Customer auto-reply should not send icon attachments that Gmail displays below the email',
 );
 
 assert.match(
@@ -258,4 +271,73 @@ assert.match(
   gitignore,
   /^\.dev\.vars$/m,
   'Local Cloudflare secret file .dev.vars should be ignored',
+);
+
+assert.match(
+  packageJson.scripts.dev,
+  /wrangler pages dev dist[\s\S]*--show-interactive-dev-session=false/,
+  'Local dev should use Cloudflare Pages runtime without the interactive Wrangler session so /api/contact works locally and in hosting',
+);
+
+assert.match(
+  packageJson.scripts['cf:preview'],
+  /npm run build && wrangler pages dev dist[\s\S]*--show-interactive-dev-session=false/,
+  'Cloudflare preview should build first and run the same non-interactive Pages Function runtime as hosting',
+);
+
+assert.match(
+  thankYouHtml,
+  /<body[^>]+class="[^"]*cs_healthstrat_thank_you_page/,
+  'Thank-you page should have a dedicated page class for scoped styling',
+);
+
+for (const expected of [
+  'cs_site_header cs_style_1 cs_primary_color cs_sticky_header cs_white_bg',
+  'cs_header_search_form',
+  'cs_header_search_field',
+  'cs_header_submit_btn',
+  'cs_hamburger_info_btn',
+  'menu-item-has-children cs_mega_menu cs_services_mega_menu',
+  'Health Care Strategy &amp; Transformation',
+  'Clinical Governance &amp; Quality',
+  'Nursing &amp; Workforce Development',
+  'Innovation &amp; Design Thinking',
+  'Education &amp; Training',
+  'cs_gray_bg',
+  'cs_footer cs_primary_bg cs_ternary_color',
+  'assets/img/healthstrat_logo_nav_text.png',
+  'Thank you for contacting HealthStrat',
+  "We've received your enquiry and our team will review it shortly.",
+  'id="thank-you-ref">HS-',
+  'id="thank-you-submitted">',
+  'What happens next',
+  'Enquiry received',
+  'Team review',
+  'Reply within 3-5 working days',
+  'Your enquiry summary',
+  'id="thank-you-name"',
+  'id="thank-you-email"',
+  'id="thank-you-whatsapp"',
+  'id="thank-you-message"',
+  'Back to Website',
+  'Submit Another Enquiry',
+  'healthstrat.consult@gmail.com',
+  '+65 9117 6220',
+  'assets/img/healthstrat-email-icon.png',
+  'https://www.freeiconspng.com/uploads/email-icon--endless-icons-20.png',
+  'https://static.vecteezy.com/system/resources/thumbnails/018/930/564/small/whatsapp-logo-whatsapp-icon-whatsapp-transparent-free-png.png',
+]) {
+  assert.match(thankYouHtml, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Thank-you page should include wireframe content: ${expected}`);
+}
+
+assert.match(
+  thankYouHtml,
+  /new URLSearchParams\(window\.location\.search\)[\s\S]*thank-you-name[\s\S]*thank-you-email[\s\S]*thank-you-whatsapp[\s\S]*thank-you-message/,
+  'Thank-you page should hydrate the enquiry summary from the redirect query string',
+);
+
+assert.match(
+  thankYouHtml,
+  /if \(!params\.get\('email'\) && !params\.get\('message'\)\)[\s\S]*window\.location\.replace\('contact\.html'\)/,
+  'Thank-you page should redirect direct visitors back to the contact form when no submission data is present',
 );

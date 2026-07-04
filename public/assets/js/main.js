@@ -354,6 +354,14 @@
         })
         .then(function () {
           setResult('success', 'Thank you. Your message has been sent and HealthStrat will get back to you soon.');
+          var summaryParams = new URLSearchParams();
+          ['name', 'email', 'whatsapp', 'message'].forEach(function (field) {
+            var value = formData.get(field);
+            if (value) {
+              summaryParams.set(field, value);
+            }
+          });
+          window.location.assign('thank-you.html?' + summaryParams.toString());
           $form[0].reset();
         })
         .catch(function (error) {

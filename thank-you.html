@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="HealthStrat">
+    <link rel="icon" href="assets/img/favicon.png">
+    <title>Thank You | HealthStrat</title>
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+      body.cs_healthstrat_thank_you_page {
+        color: #0f172a;
+      }
+      .cs_thank_you_shell {
+        padding: 80px 0 90px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .cs_thank_you_card {
+        width: min(100%, 1120px);
+        overflow: hidden;
+        border: 1px solid #d6dee8;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 22px 70px rgba(0, 59, 113, 0.09);
+      }
+      .cs_thank_you_body {
+        padding: 54px 52px 0;
+      }
+      .cs_thank_you_intro {
+        max-width: 720px;
+        margin: 0 auto 22px;
+        text-align: center;
+      }
+      .cs_thank_you_success_icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 4px solid #2f9f44;
+        border-radius: 50%;
+        color: #2f9f44;
+        font-size: 34px;
+      }
+      .cs_thank_you_intro h1 {
+        margin: 0 0 12px;
+        color: var(--primary);
+        font-size: clamp(30px, 3vw, 40px);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: 0;
+      }
+      .cs_thank_you_intro p,
+      body.cs_healthstrat_thank_you_page .cs_thank_you_intro p {
+        margin: 0;
+        color: #334155;
+        font-size: 18px;
+        line-height: 1.65;
+      }
+      .cs_thank_you_reference {
+        max-width: 800px;
+        margin: 0 auto 22px;
+        padding: 16px 28px;
+        display: grid;
+        grid-template-columns: 1fr 1px 1fr;
+        gap: 26px;
+        align-items: center;
+        border: 1px solid #d6dee8;
+        border-radius: 8px;
+        background: #fff;
+      }
+      .cs_thank_you_reference_divider {
+        width: 1px;
+        height: 38px;
+        background: #cbd5e1;
+      }
+      .cs_thank_you_reference_item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #1e293b;
+        font-size: 16px;
+      }
+      .cs_thank_you_reference_item i {
+        width: 28px;
+        color: #475569;
+        font-size: 24px;
+        text-align: center;
+      }
+      .cs_thank_you_reference_item strong {
+        color: #0f172a;
+      }
+      .cs_thank_you_grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 22px;
+        margin-top: 20px;
+      }
+      .cs_thank_you_panel {
+        border: 1px solid #d6dee8;
+        border-radius: 8px;
+        background: #fff;
+        padding: 24px;
+      }
+      .cs_thank_you_panel h2 {
+        margin: 0 0 18px;
+        color: var(--accent);
+        font-size: 19px;
+        font-weight: 800;
+        line-height: 1.3;
+        letter-spacing: 0;
+      }
+      .cs_thank_you_steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .cs_thank_you_steps li {
+        display: grid;
+        grid-template-columns: 42px 52px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+        position: relative;
+      }
+      .cs_thank_you_steps li + li {
+        margin-top: 18px;
+      }
+      .cs_thank_you_step_number {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(47, 159, 68, 0.1);
+        color: #2f9f44;
+        font-weight: 800;
+      }
+      .cs_thank_you_step_icon {
+        width: 52px;
+        height: 52px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d6dee8;
+        border-radius: 8px;
+        color: #475569;
+        font-size: 22px;
+      }
+      .cs_thank_you_step_text strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .cs_thank_you_step_text span {
+        display: block;
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .cs_thank_you_summary {
+        overflow: hidden;
+        border: 1px solid #d6dee8;
+        border-radius: 8px;
+      }
+      .cs_thank_you_summary_row {
+        display: grid;
+        grid-template-columns: 40% minmax(0, 1fr);
+      }
+      .cs_thank_you_summary_row + .cs_thank_you_summary_row {
+        border-top: 1px solid #d6dee8;
+      }
+      .cs_thank_you_summary_label,
+      .cs_thank_you_summary_value {
+        min-width: 0;
+        padding: 13px 14px;
+        color: #1e293b;
+        font-size: 14px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      .cs_thank_you_summary_label {
+        background: #f8fafc;
+        color: #0f172a;
+        font-weight: 800;
+      }
+      .cs_thank_you_summary_value {
+        border-left: 1px solid #d6dee8;
+      }
+      .cs_thank_you_summary_value a {
+        color: #00756f;
+        text-decoration: underline;
+      }
+      .cs_thank_you_actions {
+        max-width: 720px;
+        margin: 24px auto 28px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+      .cs_thank_you_btn {
+        min-height: 54px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .cs_thank_you_btn:hover {
+        background: #006c78;
+        color: #fff;
+      }
+      .cs_thank_you_btn_secondary {
+        border-color: #0f172a;
+        background: #fff;
+        color: #0f172a;
+      }
+      .cs_thank_you_btn_secondary:hover {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .cs_thank_you_footer {
+        padding: 24px 52px 28px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr);
+        gap: 34px;
+        align-items: center;
+        border-top: 1px solid #d6dee8;
+      }
+      .cs_thank_you_footer_divider {
+        width: 1px;
+        height: 58px;
+        background: #d6dee8;
+      }
+      .cs_thank_you_help h2 {
+        margin: 0 0 8px;
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+      .cs_thank_you_help p,
+      body.cs_healthstrat_thank_you_page .cs_thank_you_help p {
+        margin: 0;
+        color: #334155;
+        font-size: 15px;
+      }
+      .cs_thank_you_contact_item {
+        display: grid;
+        grid-template-columns: 58px minmax(0, 1fr);
+        gap: 14px;
+        align-items: center;
+      }
+      .cs_thank_you_contact_icon {
+        width: 58px;
+        height: 58px;
+        border: 1px solid #087f8c;
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+      }
+      .cs_thank_you_contact_icon img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        display: block;
+        margin: 12px auto;
+      }
+      .cs_thank_you_contact_item strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #0f172a;
+        font-size: 15px;
+      }
+      .cs_thank_you_contact_item a {
+        color: #1e293b;
+        font-size: 15px;
+      }
+      .cs_thank_you_contact_item a:hover {
+        color: #087f8c;
+      }
+      @media (max-width: 991px) {
+        .cs_thank_you_shell {
+          padding: 60px 0;
+        }
+        .cs_thank_you_body,
+        .cs_thank_you_footer {
+          padding-left: 24px;
+          padding-right: 24px;
+        }
+        .cs_thank_you_grid,
+        .cs_thank_you_actions,
+        .cs_thank_you_footer {
+          grid-template-columns: 1fr;
+        }
+        .cs_thank_you_footer_divider {
+          width: 100%;
+          height: 1px;
+        }
+      }
+      @media (max-width: 640px) {
+        .cs_thank_you_reference {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        .cs_thank_you_reference_divider {
+          width: 100%;
+          height: 1px;
+        }
+        .cs_thank_you_steps li {
+          grid-template-columns: 38px minmax(0, 1fr);
+        }
+        .cs_thank_you_step_icon {
+          display: none;
+        }
+        .cs_thank_you_summary_row {
+          grid-template-columns: 1fr;
+        }
+        .cs_thank_you_summary_value {
+          border-left: 0;
+          border-top: 1px solid #d6dee8;
+        }
+      }
+    </style>
+  </head>
+  <body class="cs_healthstrat_page cs_healthstrat_thank_you_page">
+    <header class="cs_site_header cs_style_1 cs_primary_color cs_sticky_header cs_white_bg">
+      <div class="cs_main_header">
+        <div class="container">
+          <div class="cs_main_header_in">
+            <div class="cs_main_header_left">
+              <a class="cs_site_branding" href="index.html">
+                <img src="assets/img/healthstrat_logo_nav_text.png?v=thank-you" alt="HealthStrat">
+              </a>
+              <div class="cs_nav">
+                <ul class="cs_nav_list">
+                  <li><a href="index.html">Home</a></li>
+                  <li><a href="about.html">About Us</a></li>
+                  <li><a href="expertise.html">Our Expertise</a></li>
+                  <li class="menu-item-has-children cs_mega_menu cs_services_mega_menu"><span class="cs_nav_dropdown_label">Our Services</span>
+                    <ul class="cs_mega_wrapper cs_services_mega_wrapper">
+                      <li>
+                        <a class="cs_service_mega_card" href="health-care-strategy-transformation.html">
+                          <span class="cs_service_mega_title">Health Care Strategy &amp; Transformation</span>
+                          <span class="cs_service_mega_image"><img class="cs_service_mega_img_strategy" src="/assets/img/for_ain_extracted_images/healthstrat_extracted_images/page_11_image_01_xref_66.jpeg" alt="Health Care Strategy and Transformation"></span>
+                        </a>
+                      </li>
+                      <li>
+                        <a class="cs_service_mega_card" href="clinical-governance-quality.html">
+                          <span class="cs_service_mega_title">Clinical Governance &amp; Quality</span>
+                          <span class="cs_service_mega_image"><img class="cs_service_mega_img_clinical" src="/assets/img/for_ain_extracted_images/healthstrat_extracted_images/page_06_image_01_xref_41.webp" alt="Clinical Governance and Quality"></span>
+                        </a>
+                      </li>
+                      <li>
+                        <a class="cs_service_mega_card" href="nursing-workforce-development.html">
+                          <span class="cs_service_mega_title">Nursing &amp; Workforce Development</span>
+                          <span class="cs_service_mega_image"><img class="cs_service_mega_img_workforce" src="/assets/img/for_ain_extracted_images/healthstrat_extracted_images/page_15_image_02_xref_84.jpeg" alt="Nursing and Workforce Development"></span>
+                        </a>
+                      </li>
+                      <li>
+                        <a class="cs_service_mega_card" href="innovation-design-thinking.html">
+                          <span class="cs_service_mega_title">Innovation &amp; Design Thinking</span>
+                          <span class="cs_service_mega_image"><img class="cs_service_mega_img_innovation" src="/assets/img/for_ain_extracted_images/healthstrat_extracted_images/page_07_image_01_xref_46.webp" alt="Innovation and Design Thinking"></span>
+                        </a>
+                      </li>
+                      <li>
+                        <a class="cs_service_mega_card" href="education-training.html">
+                          <span class="cs_service_mega_title">Education &amp; Training</span>
+                          <span class="cs_service_mega_image"><img class="cs_service_mega_img_education" src="/assets/img/for_ain_extracted_images/healthstrat_extracted_images/page_12_image_02_xref_71.webp" alt="Education and Training"></span>
+                        </a>
+                      </li>
+                    </ul>
+                  </li>
+                  <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="cs_main_header_right">
+              <div class="cs_toolbox">
+                <form action="#" class="cs_header_search_form">
+                  <input type="text" placeholder="Search" class="cs_header_search_field">
+                  <button class="cs_header_submit_btn" aria-label="Search">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M18.9996 19L12.9997 13M14.9996 8C14.9996 11.866 11.8656 15 7.99963 15C4.13364 15 0.999634 11.866 0.999634 8C0.999634 4.13401 4.13364 1 7.99963 1C11.8656 1 14.9996 4.13401 14.9996 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </button>
+                </form>
+                <button type="button" aria-label="Open quick contact" class="cs_hamburger_btn cs_hamburger_info_btn">
+                  <span class="cs_hamburger_btn_in">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="cs_side_header">
+      <button class="cs_close"></button>
+      <div class="cs_side_header_overlay"></div>
+      <div class="cs_side_header_in">
+        <div class="cs_side_header_shape"></div>
+        <a class="cs_site_branding" href="index.html">
+          <img src="assets/img/healthstrat_logo_nav_text.png?v=thank-you" alt="HealthStrat">
+        </a>
+        <div class="cs_side_header_box">
+          <h2 class="cs_side_header_heading">Partner with HealthStrat to build safer, future-ready healthcare systems.</h2>
+        </div>
+        <div class="cs_side_header_box">
+          <h3 class="cs_side_header_title cs_primary_color">Contact Us</h3>
+          <ul class="cs_side_header_contact_info cs_mp0">
+            <li>
+              <i class="fa-solid fa-phone"></i>
+              <span><a href="tel:+6591176220">+65 91176220</a></span>
+            </li>
+            <li>
+              <i class="fa-solid fa-envelope"></i>
+              <span><a href="mailto:healthstrat.consult@gmail.com">healthstrat.consult@gmail.com</a></span>
+            </li>
+            <li>
+              <i class="fa-solid fa-location-dot"></i>
+              <span>LinkedIn Dr Prema K.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="cs_side_header_box">
+          <h3 class="cs_side_header_title cs_primary_color">Quick Links</h3>
+          <div class="cs_side_header_links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About Us</a>
+            <a href="expertise.html">Our Expertise</a>
+            <a href="contact.html">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cs_site_header_spacing_100"></div>
+
+    <div class="cs_gray_bg">
+      <div class="container">
+        <div class="cs_thank_you_shell">
+          <div class="cs_thank_you_card">
+            <div class="cs_thank_you_body">
+          <section class="cs_thank_you_intro" aria-labelledby="thank-you-title">
+            <div class="cs_thank_you_success_icon" aria-hidden="true">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <h1 id="thank-you-title">Thank you for contacting HealthStrat</h1>
+            <p>We've received your enquiry and our team will review it shortly.</p>
+          </section>
+
+          <section class="cs_thank_you_reference" aria-label="Reference details">
+            <div class="cs_thank_you_reference_item">
+              <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+              <span><strong>Ref:</strong> <span id="thank-you-ref">HS-F76CFF50</span></span>
+            </div>
+            <span class="cs_thank_you_reference_divider" aria-hidden="true"></span>
+            <div class="cs_thank_you_reference_item">
+              <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+              <span><strong>Submitted:</strong> <span id="thank-you-submitted">DD MMM YYYY, HH:MM AM/PM</span></span>
+            </div>
+          </section>
+
+          <div class="cs_thank_you_grid">
+            <section class="cs_thank_you_panel" aria-labelledby="thank-you-next-title">
+              <h2 id="thank-you-next-title">What happens next</h2>
+              <ol class="cs_thank_you_steps">
+                <li>
+                  <span class="cs_thank_you_step_number">1</span>
+                  <span class="cs_thank_you_step_icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span>
+                  <span class="cs_thank_you_step_text">
+                    <strong>Enquiry received</strong>
+                    <span>We've received your enquiry successfully.</span>
+                  </span>
+                </li>
+                <li>
+                  <span class="cs_thank_you_step_number">2</span>
+                  <span class="cs_thank_you_step_icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
+                  <span class="cs_thank_you_step_text">
+                    <strong>Team review</strong>
+                    <span>Our team will review the details you provided.</span>
+                  </span>
+                </li>
+                <li>
+                  <span class="cs_thank_you_step_number">3</span>
+                  <span class="cs_thank_you_step_icon"><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
+                  <span class="cs_thank_you_step_text">
+                    <strong>Reply within 3-5 working days</strong>
+                    <span>We aim to get back to you within 3-5 working days.</span>
+                  </span>
+                </li>
+              </ol>
+            </section>
+
+            <section class="cs_thank_you_panel" aria-labelledby="thank-you-summary-title">
+              <h2 id="thank-you-summary-title">Your enquiry summary</h2>
+              <div class="cs_thank_you_summary">
+                <div class="cs_thank_you_summary_row">
+                  <div class="cs_thank_you_summary_label">Name</div>
+                  <div class="cs_thank_you_summary_value" id="thank-you-name">-</div>
+                </div>
+                <div class="cs_thank_you_summary_row">
+                  <div class="cs_thank_you_summary_label">Email/Gmail</div>
+                  <div class="cs_thank_you_summary_value" id="thank-you-email">-</div>
+                </div>
+                <div class="cs_thank_you_summary_row">
+                  <div class="cs_thank_you_summary_label">WhatsApp</div>
+                  <div class="cs_thank_you_summary_value" id="thank-you-whatsapp">-</div>
+                </div>
+                <div class="cs_thank_you_summary_row">
+                  <div class="cs_thank_you_summary_label">Service Interest</div>
+                  <div class="cs_thank_you_summary_value">General enquiry</div>
+                </div>
+                <div class="cs_thank_you_summary_row">
+                  <div class="cs_thank_you_summary_label">Message</div>
+                  <div class="cs_thank_you_summary_value" id="thank-you-message">-</div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="cs_thank_you_actions">
+            <a class="cs_thank_you_btn" href="index.html">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+              <span>Back to Website</span>
+            </a>
+            <a class="cs_thank_you_btn cs_thank_you_btn_secondary" href="contact.html">
+              <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+              <span>Submit Another Enquiry</span>
+            </a>
+            </div>
+
+            <div class="cs_thank_you_footer" role="contentinfo">
+              <div class="cs_thank_you_help">
+                <h2>Need to reach us?</h2>
+                <p>We're here to help.</p>
+              </div>
+              <span class="cs_thank_you_footer_divider" aria-hidden="true"></span>
+              <div class="cs_thank_you_contact_item">
+                <span class="cs_thank_you_contact_icon"><img src="assets/img/healthstrat-email-icon.png" data-source-url="https://www.freeiconspng.com/uploads/email-icon--endless-icons-20.png" alt="Email"></span>
+                <span>
+                  <strong>Email Us</strong>
+                  <a href="mailto:healthstrat.consult@gmail.com">healthstrat.consult@gmail.com</a>
+                </span>
+              </div>
+              <span class="cs_thank_you_footer_divider" aria-hidden="true"></span>
+              <div class="cs_thank_you_contact_item">
+                <span class="cs_thank_you_contact_icon"><img src="assets/img/whatsapp-logo-vecteezy.png" data-source-url="https://static.vecteezy.com/system/resources/thumbnails/018/930/564/small/whatsapp-logo-whatsapp-icon-whatsapp-transparent-free-png.png" alt="WhatsApp"></span>
+                <span>
+                  <strong>WhatsApp Us</strong>
+                  <a href="https://wa.me/6591176220">+65 9117 6220</a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="cs_footer cs_primary_bg cs_ternary_color">
+      <div class="cs_footer_main">
+        <div class="container">
+          <div class="cs_footer_grid_4">
+            <div class="cs_footer_grid_item">
+              <div class="cs_footer_item">
+                <div class="cs_text_widget">
+                  <img src="assets/img/healthstrat_logo_nav_text.png?v=thank-you" alt="HealthStrat">
+                  <p>Singapore-based healthcare strategy<br>Patient safety &amp; workforce transformation</p>
+                  <h3><a href="tel:+6591176220">+65 9117 6220</a></h3>
+                  <p><a href="mailto:healthstrat.consult@gmail.com">healthstrat.consult@gmail.com</a></p>
+                </div>
+              </div>
+            </div>
+            <div class="cs_footer_grid_item">
+              <div class="cs_footer_item">
+                <h2 class="cs_widget_title cs_secondary_font cs_medium text-uppercase cs_fs_18 cs_white_color">USEFUL LINKS</h2>
+                <ul class="cs_menu_widget cs_mp0">
+                  <li><a href="about.html">About Us</a></li>
+                  <li><a href="expertise.html">Our Expertise</a></li>
+                  <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="cs_footer_grid_item">
+              <div class="cs_footer_item">
+                <h2 class="cs_widget_title cs_secondary_font cs_medium text-uppercase cs_fs_18 cs_white_color">SERVICES</h2>
+                <ul class="cs_menu_widget cs_mp0">
+                  <li><a href="health-care-strategy-transformation.html">Healthcare Strategy &amp; Transformation</a></li>
+                  <li><a href="clinical-governance-quality.html">Clinical Governance &amp; Quality</a></li>
+                  <li><a href="nursing-workforce-development.html">Nursing Workforce Development</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="cs_footer_grid_item">
+              <div class="cs_footer_item">
+                <h2 class="cs_widget_title cs_secondary_font cs_medium text-uppercase cs_fs_18 cs_white_color">CONNECT</h2>
+                <div class="cs_social_btns cs_style_1">
+                  <a href="https://wa.me/6591176220" class="cs_center" aria-label="WhatsApp HealthStrat">
+                    <i class="fa-brands fa-whatsapp"></i>
+                  </a>
+                  <a href="mailto:healthstrat.consult@gmail.com" class="cs_center" aria-label="Email HealthStrat">
+                    <i class="fa-regular fa-envelope"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (!params.get('email') && !params.get('message')) {
+          window.location.replace('contact.html');
+          return;
+        }
+
+        var fields = {
+          'thank-you-name': params.get('name') || '-',
+          'thank-you-email': params.get('email') || '-',
+          'thank-you-whatsapp': params.get('whatsapp') || '-',
+          'thank-you-message': params.get('message') || '-',
+        };
+        var submitted = new Intl.DateTimeFormat('en-SG', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(new Date());
+        var seed = [fields['thank-you-email'], submitted].join('|');
+        var hash = 0;
+
+        Object.keys(fields).forEach(function (id) {
+          var element = document.getElementById(id);
+          if (element) {
+            element.textContent = fields[id];
+          }
+        });
+
+        for (var index = 0; index < seed.length; index += 1) {
+          hash = (hash * 31 + seed.charCodeAt(index)) >>> 0;
+        }
+
+        document.getElementById('thank-you-ref').textContent = 'HS-' + hash.toString(16).toUpperCase().slice(0, 8).padStart(8, '0');
+        document.getElementById('thank-you-submitted').textContent = submitted;
+      })();
+    </script>
+  </body>
+</html>

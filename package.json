@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "npm run build && wrangler pages dev dist --port 4321 --ip 127.0.0.1 --show-interactive-dev-session=false",
+    "dev:astro": "astro dev",
     "build": "node scripts/optimize-assets.mjs && astro build",
     "preview": "astro preview",
-    "cf:preview": "wrangler pages dev dist",
+    "cf:preview": "npm run build && wrangler pages dev dist --port 4321 --ip 127.0.0.1 --show-interactive-dev-session=false",
     "cf:deploy": "npm run build && wrangler pages deploy dist --project-name healthstrat"
   },
   "devDependencies": {
