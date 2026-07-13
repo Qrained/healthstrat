@@ -88,15 +88,25 @@ for (const source of [...globalSources.slice(0, 4), globalSources.at(-1)]) {
 assert.match(serviceFactory, /publishedOrAuthenticated/)
 assert.match(serviceFactory, /drafts:\s*true/)
 assert.match(serviceFactory, /max:\s*20/)
+assert.match(serviceFactory, /expertiseItemCount:\s*number/)
 assert.match(serviceFactory, /includeCounts:\s*readonly number\[\]/)
-assert.match(serviceFactory, /includeCounts\.map\(\(includeCount, index\)\s*=>/)
+assert.doesNotMatch(serviceFactory, /name:\s*(?:['"]card[123]['"]|`card\$\{)/)
 assert.match(
   serviceFactory,
-  /fixedArray\(\s*['"]includes['"]\s*,\s*['"]Included items['"]\s*,\s*includeCount\s*,\s*includeCount/,
+  /fixedArray\(\s*['"]items['"]\s*,\s*['"]Expertise cards['"]\s*,\s*expertiseItemCount\s*,\s*expertiseItemCount/,
 )
+assert.match(serviceFactory, /name:\s*['"]includes['"][\s\S]*?type:\s*['"]array['"]/)
+assert.match(serviceFactory, /validate:\s*\(value,\s*\{\s*path\s*\}\)\s*=>/)
+assert.match(serviceFactory, /rowIndex\s*=\s*path\.at\(-2\)/)
+assert.match(serviceFactory, /expectedCount\s*=\s*includeCounts\[rowIndex\]/)
+assert.match(serviceFactory, /actualCount\s*===\s*expectedCount/)
 assert.doesNotMatch(
   serviceFactory,
   /fixedArray\(\s*['"]includes['"]\s*,\s*['"]Included items['"]\s*,\s*1\s*,\s*12/,
+)
+assert.doesNotMatch(
+  serviceFactory,
+  /name:\s*['"]includes['"][\s\S]*?(?:minRows:\s*1[\s\S]*?maxRows:\s*12|maxRows:\s*12[\s\S]*?minRows:\s*1)/,
 )
 
 const siteSettings = globalSources[0]
@@ -144,10 +154,18 @@ const serviceDefaults = [
 
 for (const [index, defaults] of serviceDefaults.entries()) {
   const source = globalSources[index + 4]
+  const expertiseItemCountMatch = source.match(/expertiseItemCount:\s*(\d+)/)
   const includeCountsMatch = source.match(/includeCounts:\s*\[([^\]]+)\]/)
+  assert.ok(expertiseItemCountMatch, `${fixedGlobals[index + 4][1]} must configure expertiseItemCount`)
   assert.ok(includeCountsMatch, `${fixedGlobals[index + 4][1]} must configure includeCounts`)
 
+  const actualExpertiseItemCount = Number(expertiseItemCountMatch[1])
   const actualIncludeCounts = includeCountsMatch[1].split(',').map((value) => Number(value.trim()))
+  assert.equal(
+    actualExpertiseItemCount,
+    defaults.expertiseCards.items.length,
+    `${fixedGlobals[index + 4][1]} expertiseItemCount must match its expertise card defaults`,
+  )
   const expectedIncludeCounts = defaults.expertiseCards.items.map((card) => card.includes.length)
   assert.deepEqual(
     actualIncludeCounts,
