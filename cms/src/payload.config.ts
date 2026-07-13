@@ -25,12 +25,15 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const realpath = (value: string) => (fs.existsSync(value) ? fs.realpathSync(value) : undefined)
 const isCLI = process.argv.some((value) => realpath(value)?.endsWith(path.join('payload', 'bin.js')))
+const isNextBuild =
+  process.argv.includes('build') &&
+  process.argv.some((value) => realpath(value)?.endsWith(path.join('next', 'dist', 'bin', 'next')))
 const isProduction = process.env.NODE_ENV === 'production'
 const payloadSecret =
   process.env.PAYLOAD_SECRET ||
   (process.env.NODE_ENV === 'production' ? '' : 'healthstrat-local-dev-secret-change-before-production')
 const cloudflare =
-  isCLI || !isProduction
+  isCLI || isNextBuild || !isProduction
     ? await getCloudflareContextFromWrangler()
     : await getCloudflareContext({ async: true })
 
@@ -94,7 +97,7 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
     ({ getPlatformProxy }) =>
       getPlatformProxy({
-        remoteBindings: isProduction,
+        remoteBindings: isProduction && !isNextBuild,
       } satisfies GetPlatformProxyOptions),
   )
 }

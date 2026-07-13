@@ -1,0 +1,12 @@
+.env
+.env.local
+.next
+.open-next
+.wrangler
+node_modules
+media
+*.db
+*.db-shm
+*.db-wal
+*.tsbuildinfo
+cloudflare-env.d.ts

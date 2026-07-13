@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "npm run build && wrangler pages dev dist --port 4321 --ip 127.0.0.1 --show-interactive-dev-session=false",
     "dev:astro": "astro dev",
+    "cms:dev": "npm --prefix cms run dev",
+    "cms:build": "npm --prefix cms run build",
+    "cms:types": "npm --prefix cms run generate:types",
     "build": "node scripts/optimize-assets.mjs && astro build",
     "preview": "astro preview",
+    "test:deploy-hook": "npm --prefix cms run test:deploy-hook",
     "test:payload-content": "node scripts/test-healthstrat-defaults.mjs && node scripts/test-payload-fetch-fallback.mjs && node scripts/test-payload-mapping.mjs",
     "cf:preview": "npm run build && wrangler pages dev dist --port 4321 --ip 127.0.0.1 --show-interactive-dev-session=false",
-    "cf:deploy": "npm run build && wrangler pages deploy dist --project-name healthstrat",
-    "test:deploy-hook": "npm --prefix cms run test:deploy-hook"
+    "cf:deploy": "npm run build && wrangler pages deploy dist --project-name healthstrat"
   },
   "devDependencies": {
     "astro": "^5.0.0",
