@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import {
+  applyStableContent,
+  getHealthstratStableMapping,
+} from '../src/lib/stable-html-mapper.mjs'
 
 const mapping = await readFile(new URL('../docs/payload-frontend-mapping.md', import.meta.url), 'utf8')
+const astroRoute = await readFile(new URL('../src/pages/[...slug].astro', import.meta.url), 'utf8')
 const requiredIdentifierFamilies = [
   'healthstrat-shared-header-',
   'healthstrat-shared-nav-',
@@ -90,5 +95,80 @@ for (const title of [
   'Regional Systems Experience',
   'Practical Leadership Approach',
 ]) assert.ok(leadershipRow.includes(title), `About leadership mapping missing visible title: ${title}`)
+
+const html = '<main><h1 id="healthstrat-home-hero-main-heading" class="keep">Old</h1><img id="healthstrat-home-hero-image" class="keep-image" data-role="hero" src="/old.webp" alt="Old alt"><p id="unchanged">Original</p></main>'
+const stableMapping = {
+  'healthstrat-home-hero-main-heading': { type: 'text', path: 'hero.mainHeading' },
+  'healthstrat-home-hero-image': { type: 'image', path: 'hero.heroImage' },
+  'missing-id': { type: 'text', path: 'hero.missingValue' },
+  unchanged: { type: 'text', path: 'hero.optionalCopy' },
+}
+const mapped = applyStableContent(html, stableMapping, {
+  hero: {
+    mainHeading: 'New <safe> heading',
+    heroImage: { url: '/new.webp', alt: 'New alt' },
+  },
+})
+
+assert.match(mapped, /class="keep"/)
+assert.match(mapped, />New &lt;safe&gt; heading</)
+assert.match(mapped, /class="keep-image"/)
+assert.match(mapped, /data-role="hero"/)
+assert.match(mapped, /src="\/new.webp"/)
+assert.match(mapped, /alt="New alt"/)
+assert.match(mapped, /id="unchanged">Original</)
+
+const mappedDefaultImage = applyStableContent(html, stableMapping, {
+  hero: {
+    mainHeading: 'Default image shape',
+    heroImage: { src: '/default.webp', alt: 'Default alt' },
+  },
+})
+assert.match(mappedDefaultImage, /src="\/default.webp"/)
+assert.match(mappedDefaultImage, /alt="Default alt"/)
+
+const noOpHtml = '<main><p class="untouched">Original formatting</p></main>'
+assert.equal(
+  applyStableContent(
+    noOpHtml,
+    { 'not-in-html': { type: 'text', path: 'copy' } },
+    { copy: 'Replacement' },
+  ),
+  noOpHtml,
+)
+
+const fixedRoutes = [
+  '/',
+  '/about',
+  '/expertise',
+  '/health-care-strategy-transformation',
+  '/clinical-governance-quality',
+  '/nursing-workforce-development',
+  '/innovation-design-thinking',
+  '/education-training',
+  '/contact',
+]
+for (const route of fixedRoutes) {
+  assert.ok(getHealthstratStableMapping(route), `missing fixed mapping for ${route}`)
+}
+
+const homeMapping = getHealthstratStableMapping('/')
+assert.deepEqual(homeMapping['healthstrat-home-hero-main-heading'], {
+  type: 'text',
+  path: 'page.hero.mainHeading',
+})
+assert.deepEqual(homeMapping['healthstrat-home-hero-image'], {
+  type: 'image',
+  path: 'page.hero.heroImage',
+})
+assert.deepEqual(homeMapping['healthstrat-shared-nav-home'], {
+  type: 'text',
+  path: 'siteSettings.header.homeMenuLabel',
+})
+
+assert.match(astroRoute, /loadHealthstratPageData/)
+assert.match(astroRoute, /applyStableContent/)
+assert.doesNotMatch(astroRoute, /\/api\/pages/)
+assert.doesNotMatch(astroRoute, /editableRegions|applyEditableRegions/)
 
 console.log('payload mapping document coverage ok')

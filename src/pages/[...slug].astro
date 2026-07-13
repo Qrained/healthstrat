@@ -1,6 +1,14 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  loadHealthstratPageData,
+  payloadPageRoutes,
+} from '../lib/payload-globals.mjs';
+import {
+  applyStableContent,
+  getHealthstratStableMapping,
+} from '../lib/stable-html-mapper.mjs';
 
 const siteUrl = 'https://healthstrat.pages.dev';
 const gtmContainerId = 'GTM-5KQ6BZ6D';
@@ -63,12 +71,21 @@ const manifestPath = path.join(process.cwd(), 'public', 'assets', 'image-manifes
 const imageManifest = fs.existsSync(manifestPath)
   ? JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
   : {};
-const meta = pageMeta[file] || {
+const routePath = file === 'index.html' ? '/' : `/${file.replace(/\.html$/, '')}`;
+const pathname = routePath === '/' ? routePath : `${routePath}/`;
+const pageData = payloadPageRoutes[routePath]
+  ? await loadHealthstratPageData(routePath)
+  : undefined;
+const fallbackMeta = pageMeta[file] || {
   title: 'HealthStrat | Healthcare Strategy & Transformation Consultancy',
   description:
     'HealthStrat supports healthcare organisations with strategy, clinical governance, workforce development, education, innovation, and transformation advisory.',
 };
-const pathname = file === 'index.html' ? '/' : `/${file.replace(/\.html$/, '')}/`;
+const publishedSeo = pageData?.source === 'payload' ? pageData.page.seo : undefined;
+const meta = {
+  title: publishedSeo?.metaTitle || fallbackMeta.title,
+  description: publishedSeo?.metaDescription || fallbackMeta.description,
+};
 const canonicalUrl = `${siteUrl}${pathname}`;
 const ctaButtonPages = new Set([
   'about.html',
@@ -300,6 +317,14 @@ const expertiseCtaButtonStyles = `    <style id="healthstrat-expertise-cta-butto
     </style>`;
 
 let html = fs.readFileSync(pagePath, 'utf-8');
+
+if (pageData) {
+  html = applyStableContent(
+    html,
+    getHealthstratStableMapping(routePath),
+    pageData,
+  );
+}
 
 if (!html.includes(`googletagmanager.com/gtm.js?id=${gtmContainerId}`)) {
   html = html.replace(/<head\b[^>]*>/i, (match) => `${match}\n${googleTagManagerScript}`);
