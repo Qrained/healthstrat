@@ -13,6 +13,7 @@
     "start": "next start",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "seed:healthstrat-globals": "tsx src/scripts/seed-healthstrat-globals.ts",
+    "test:deploy-hook": "tsx ../scripts/test-deploy-hook.mjs",
     "generate:types": "npm run generate:types:cloudflare && npm run generate:types:payload",
     "generate:types:cloudflare": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "generate:types:payload": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types"
