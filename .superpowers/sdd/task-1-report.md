@@ -86,3 +86,24 @@ DONE
 
 1. `node scripts/test-healthstrat-defaults.mjs` - passed: `healthstrat defaults coverage ok`.
 2. `npm run test:payload-content` - passed: defaults coverage and payload mapping coverage.
+
+## Mapping Documentation Reconciliation
+
+### Status
+
+DONE
+
+### Root Cause
+
+- The About leadership mapping row was stale: it described three cards even though `about.html` and `healthstratDefaults` contain four visible leadership items.
+
+### Changes
+
+- Updated the mapping row to state `Four profile cards` and list all four source titles, including `Senior Healthcare Transformation Leader`.
+- Strengthened mapping coverage to require the shared, home, about, expertise, service, and contact stable-identifier families; reject blank Stable identifier cells; and assert all four About leadership titles.
+- Kept `src/content/healthstrat-defaults.mjs` unchanged with its four-item leadership array. No Task 4 HTML mapper was added.
+
+### TDD Evidence
+
+1. Expanded `scripts/test-payload-mapping.mjs` before updating the document.
+2. `node scripts/test-payload-mapping.mjs` failed as expected because the row said `Three profile cards`.
