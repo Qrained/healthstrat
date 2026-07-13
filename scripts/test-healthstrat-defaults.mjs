@@ -101,6 +101,7 @@ assert.equal(healthstratDefaults.homePage.hero.mainHeading, 'Transforming Health
 assert.equal(healthstratDefaults.siteSettings.contactDetails.displayPhoneNumber, '+65 9117 6220')
 
 const { homePage, aboutUsPage, ourExpertisePage, contactUsPage } = healthstratDefaults
+assert.equal(healthstratDefaults.siteSettings.footer.copyrightText, 'Copyright © 2026 HealthStrat Singapore. All rights reserved.')
 assertText(homePage.intro.sectionDescription, 'homePage.intro.sectionDescription')
 assertText(homePage.services.sectionHeading, 'homePage.services.sectionHeading')
 assertText(homePage.services.sectionDescription, 'homePage.services.sectionDescription')

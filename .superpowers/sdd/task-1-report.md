@@ -70,3 +70,19 @@ DONE
 1. `node scripts/test-healthstrat-defaults.mjs` - passed.
 2. `npm run test:payload-content` - passed; both defaults and payload mapping tests completed successfully.
 3. `git diff --check` - passed with no whitespace errors.
+
+## Remaining Task 1 Review Finding
+
+### Status
+
+DONE
+
+### Changes
+
+- Restored the exact visible footer copyright text: `Copyright © 2026 HealthStrat Singapore. All rights reserved.`
+- Added an exact regression assertion in `scripts/test-healthstrat-defaults.mjs`.
+
+### Verification
+
+1. `node scripts/test-healthstrat-defaults.mjs` - passed: `healthstrat defaults coverage ok`.
+2. `npm run test:payload-content` - passed: defaults coverage and payload mapping coverage.
