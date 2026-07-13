@@ -70,3 +70,19 @@ DONE
 - `npm run test:payload-content` - exit 0; defaults coverage, fetch fallback, and mapping suites all passed.
 - `npm run build` - exit 0; optimized 53 image assets and generated 13 static pages.
 - `git diff --check` - exit 0; no whitespace errors. Git emitted LF-to-CRLF working-copy warnings only.
+
+## Review Fix 3: Exact Nested Text And Head-Only SEO
+
+- Updated text mapping to keep nested element nodes while clearing every non-replacement text node, so each mapped element's complete visible `textContent` is exactly the published value.
+- Added exact parsed `textContent` coverage for the real Home hero heading and Expertise hero subheading, including assertions that their nested wrappers remain present.
+- Updated SEO metadata handling to use parse5 source locations and serialize only the contents between the existing `<head>` tags. The original document body is never serialized by the SEO stage.
+- Added fallback pipeline coverage proving the real default Home body remains byte-identical after published-only mapping and SEO metadata application.
+- Red evidence: the nested heading test first reported `New split headingaccent ending`; the fallback SEO check showed the body changing from 43,846 to 43,907 bytes before the fixes.
+
+### Review Fix 3 Verification (2026-07-14)
+
+- `node scripts/test-payload-fetch-fallback.mjs` - exit 0; `payload fetch fallback ok`.
+- `node scripts/test-payload-mapping.mjs` - exit 0; `payload mapping document coverage ok`.
+- `npm run test:payload-content` - exit 0; defaults coverage, fetch fallback, and mapping suites all passed.
+- `npm run build` - exit 0; optimized 53 image assets and generated 13 static pages.
+- `git diff --check` - exit 0; no whitespace errors. Git emitted LF-to-CRLF working-copy warnings only.

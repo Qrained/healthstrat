@@ -129,6 +129,10 @@ function applyText(node, value) {
     || textNodes[0]
   replacementNode.value = String(value)
 
+  for (const textNode of textNodes) {
+    if (textNode !== replacementNode) textNode.value = ''
+  }
+
   return true
 }
 
@@ -179,9 +183,10 @@ export function applySeoMetadata(html, {
   canonicalUrl,
   socialImageUrl,
 }) {
-  const document = parse(html)
+  const document = parse(html, { sourceCodeLocationInfo: true })
   const head = findElement(document, (node) => node.tagName === 'head')
-  if (!head) return html
+  const headLocation = head?.sourceCodeLocation
+  if (!headLocation?.startTag || !headLocation?.endTag) return html
 
   const titleNode = findElement(head, (node) => node.tagName === 'title') || appendElement(head, 'title')
   titleNode.childNodes = []
@@ -209,5 +214,5 @@ export function applySeoMetadata(html, {
     for (const [name, value] of Object.entries(attrs)) setAttribute(node, name, value)
   }
 
-  return serialize(document)
+  return `${html.slice(0, headLocation.startTag.endOffset)}${serialize(head)}${html.slice(headLocation.endTag.startOffset)}`
 }

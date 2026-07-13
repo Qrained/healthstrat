@@ -141,8 +141,9 @@ const nestedMapped = applyStableContent(
 )
 assert.match(nestedMapped, /<i class="icon"><\/i>/)
 assert.match(nestedMapped, /<span class="label">New nested label<\/span>/)
-assert.match(nestedMapped, /New split heading<span class="accent">accent<\/span> ending/)
+assert.match(nestedMapped, /New split heading<span class="accent"><\/span>/)
 assert.doesNotMatch(nestedMapped, /Old label|Old /)
+assert.equal(textContent(findById(parse(nestedMapped), 'split-copy')), 'New split heading')
 
 const nestedWithoutText = '<main><button id="icon-only"><i class="icon"></i><span class="label"><strong>Old nested label</strong></span></button></main>'
 const nestedWithoutTextMapped = applyStableContent(
@@ -304,6 +305,37 @@ for (const [route, expectation] of Object.entries(routeExpectations)) {
   )
 }
 
+for (const { route, file, id, path } of [
+  {
+    route: '/',
+    file: 'index.html',
+    id: 'healthstrat-home-hero-main-heading',
+    path: 'page.hero.mainHeading',
+  },
+  {
+    route: '/expertise',
+    file: 'expertise.html',
+    id: 'healthstrat-expertise-hero-subheading',
+    path: 'page.heroIntroduction.subheading',
+  },
+]) {
+  const publishedValue = `Exact nested heading for ${route}`
+  const rootHtml = await readFile(new URL(`../${file}`, import.meta.url), 'utf8')
+  const mappedRootHtml = applyStableContent(
+    rootHtml,
+    { [id]: getHealthstratStableMapping(route)[id] },
+    valueAtPath(path, publishedValue),
+  )
+  const mappedNode = findById(parse(mappedRootHtml), id)
+
+  assert.ok(mappedNode, `${file} is missing nested heading ${id}`)
+  assert.equal(textContent(mappedNode), publishedValue)
+  assert.ok(
+    mappedNode.childNodes.some((node) => node.tagName),
+    `${file} nested heading wrapper was removed`,
+  )
+}
+
 const originalHomeHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8')
 const fallbackMappedHome = applyPublishedStableContent(
   originalHomeHtml,
@@ -372,6 +404,14 @@ const seoMapped = stableHtmlMapper.applySeoMetadata(
   },
 )
 
+const fallbackSeoMappedHome = stableHtmlMapper.applySeoMetadata(fallbackMappedHome, {
+  title: fallbackSeo.title,
+  description: fallbackSeo.description,
+  canonicalUrl: 'https://healthstrat.example/',
+  socialImageUrl: 'https://healthstrat.example/social.webp',
+})
+assert.equal(rawBody(fallbackSeoMappedHome), rawBody(originalHomeHtml))
+
 const seoDocument = parse(seoMapped)
 const seoElements = []
 function collectSeoElements(node) {
@@ -395,6 +435,28 @@ function collectIds(node, ids) {
   const id = node.attrs?.find((item) => item.name === 'id')?.value
   if (id) ids.add(id)
   for (const child of node.childNodes || []) collectIds(child, ids)
+}
+
+function findById(node, id) {
+  if (attribute(node, 'id') === id) return node
+  for (const child of node.childNodes || []) {
+    const match = findById(child, id)
+    if (match) return match
+  }
+  return undefined
+}
+
+function textContent(node) {
+  if (node.nodeName === '#text') return node.value
+  return (node.childNodes || []).map(textContent).join('')
+}
+
+function rawBody(html) {
+  const bodyStart = html.indexOf('<body')
+  const bodyEnd = html.indexOf('</body>', bodyStart)
+  assert.notEqual(bodyStart, -1, 'HTML is missing a body start tag')
+  assert.notEqual(bodyEnd, -1, 'HTML is missing a body end tag')
+  return html.slice(bodyStart, bodyEnd + '</body>'.length)
 }
 collectSeoElements(seoDocument)
 
