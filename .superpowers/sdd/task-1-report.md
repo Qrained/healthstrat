@@ -107,3 +107,32 @@ DONE
 
 1. Expanded `scripts/test-payload-mapping.mjs` before updating the document.
 2. `node scripts/test-payload-mapping.mjs` failed as expected because the row said `Three profile cards`.
+
+## Service Mapping Coverage Review Fix
+
+### Status
+
+DONE
+
+### Root Cause
+
+- The mapping document expanded only service header identifiers by concrete service key; the ten remaining service-section families used the generic `healthstrat-service-{key}` template.
+- The mapping coverage test accepted those generic templates, so it did not prove that every fixed service Global had all required section prefixes.
+
+### Changes
+
+- Replaced the generic service rows with concrete strategy, clinical, nursing, innovation, and education rows for introduction, strengths, achievements, expertise cards, approach, audience, why, outcomes, final CTA, and SEO sections.
+- Updated `scripts/test-payload-mapping.mjs` to reject `healthstrat-service-{key}` and require every header plus the ten required section prefixes for each of the five service keys.
+- Kept defaults, the CMS schema, and the frontend renderer unchanged.
+
+### TDD Evidence
+
+1. Updated `scripts/test-payload-mapping.mjs` before changing the mapping document.
+2. `node scripts/test-payload-mapping.mjs` failed as expected with `service mappings must use concrete service keys, not {key}`.
+3. After expanding the mapping rows, the focused mapping test passed.
+
+### Verification
+
+1. `node scripts/test-payload-mapping.mjs` - passed: `payload mapping document coverage ok`.
+2. `npm run test:payload-content` - passed: defaults coverage and payload mapping coverage.
+3. `git diff --check` - passed with no whitespace errors.

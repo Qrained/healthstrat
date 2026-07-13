@@ -37,21 +37,6 @@ const requiredIdentifierFamilies = [
   'healthstrat-expertise-why-',
   'healthstrat-expertise-final-cta-',
   'healthstrat-expertise-seo-',
-  'healthstrat-service-strategy-header-',
-  'healthstrat-service-clinical-header-',
-  'healthstrat-service-nursing-header-',
-  'healthstrat-service-innovation-header-',
-  'healthstrat-service-education-header-',
-  'healthstrat-service-{key}-intro-',
-  'healthstrat-service-{key}-strength-',
-  'healthstrat-service-{key}-achievement-',
-  'healthstrat-service-{key}-expertise-card-',
-  'healthstrat-service-{key}-approach-',
-  'healthstrat-service-{key}-audience-',
-  'healthstrat-service-{key}-why-',
-  'healthstrat-service-{key}-outcomes-',
-  'healthstrat-service-{key}-final-cta-',
-  'healthstrat-service-{key}-seo-',
   'healthstrat-contact-hero-',
   'healthstrat-contact-intro-',
   'healthstrat-contact-method-',
@@ -60,6 +45,30 @@ const requiredIdentifierFamilies = [
 ]
 
 for (const identifier of requiredIdentifierFamilies) assert.ok(mapping.includes(identifier), `missing stable mapping identifier: ${identifier}`)
+
+assert.ok(!mapping.includes('healthstrat-service-{key}'), 'service mappings must use concrete service keys, not {key}')
+
+const serviceKeys = ['strategy', 'clinical', 'nursing', 'innovation', 'education']
+const serviceSections = [
+  'header-',
+  'intro-',
+  'strength-',
+  'achievement-',
+  'expertise-card-',
+  'approach-',
+  'audience-',
+  'why-',
+  'outcomes-',
+  'final-cta-',
+  'seo-',
+]
+
+for (const serviceKey of serviceKeys) {
+  for (const section of serviceSections) {
+    const identifier = `healthstrat-service-${serviceKey}-${section}`
+    assert.ok(mapping.includes(identifier), `missing concrete service mapping identifier: ${identifier}`)
+  }
+}
 
 const mappingRows = mapping
   .split('\n')
