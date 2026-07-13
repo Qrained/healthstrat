@@ -21,3 +21,20 @@ DONE_WITH_CONCERNS
 ## Concern
 
 The existing uncommitted CMS setup includes a generic `Pages` collection and schema work outside this task's allowed files. It was left untouched; this task supplies the requested fixed defaults and coverage only.
+
+## Review Fixes
+
+### Status
+
+DONE
+
+### Changes
+
+- Replaced skeletal page and service defaults with repository-derived headings, descriptions, images, fixed rows, and service-specific structures.
+- Populated all SEO defaults. Social sharing images use each page's main image where no explicit social image exists in the local HTML.
+- Strengthened defaults coverage to reject empty required text, images, SEO values, missing arrays, and incorrect fixed row counts across home, about, expertise, service, and contact content.
+
+### Verification
+
+1. `node scripts/test-healthstrat-defaults.mjs` - passed: `healthstrat defaults coverage ok`.
+2. `npm run test:payload-content` - passed: defaults coverage and payload mapping coverage.
