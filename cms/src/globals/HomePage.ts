@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { authenticated, publishedOrAuthenticated } from '../access/publishedOnly'
 import { fixedArray, mediaField, textField, textareaField } from '../fields/common'
+import { triggerPagesDeployAfterChange } from '../hooks/triggerPagesDeploy'
 
 const titleField = [textField('title', 'Title', true)]
 
@@ -12,6 +13,9 @@ export const HomePage: GlobalConfig = {
     read: publishedOrAuthenticated,
     readVersions: authenticated,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [triggerPagesDeployAfterChange],
   },
   fields: [
     {

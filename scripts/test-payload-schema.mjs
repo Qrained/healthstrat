@@ -6,8 +6,14 @@ import { healthstratDefaults } from '../src/content/healthstrat-defaults.mjs'
 const cmsPackage = JSON.parse(readFileSync('cms/package.json', 'utf8'))
 assert.equal(cmsPackage.scripts?.['seed:healthstrat'], undefined)
 assert.ok(
-  !Object.values(cmsPackage.scripts ?? {}).some((command) => command.includes('seed-healthstrat')),
+  !Object.values(cmsPackage.scripts ?? {}).some((command) =>
+    /(?:^|[\\/])seed-healthstrat\.ts(?:\s|$)/.test(command),
+  ),
   'CMS package scripts must not expose the retired generic Pages seed',
+)
+assert.equal(
+  cmsPackage.scripts?.['seed:healthstrat-globals'],
+  'tsx src/scripts/seed-healthstrat-globals.ts',
 )
 
 const retiredSeed = readFileSync('cms/src/scripts/seed-healthstrat.ts', 'utf8')
@@ -82,10 +88,12 @@ assert.doesNotMatch(allGlobals, /type:\s*['\"]blocks['\"]/)
 
 for (const source of [...globalSources.slice(0, 4), globalSources.at(-1)]) {
   assert.match(source, /publishedOrAuthenticated/)
+  assert.match(source, /afterChange:\s*\[triggerPagesDeployAfterChange\]/)
   assert.match(source, /drafts:\s*true/)
   assert.match(source, /max:\s*20/)
 }
 assert.match(serviceFactory, /publishedOrAuthenticated/)
+assert.match(serviceFactory, /afterChange:\s*\[triggerPagesDeployAfterChange\]/)
 assert.match(serviceFactory, /drafts:\s*true/)
 assert.match(serviceFactory, /max:\s*20/)
 assert.match(serviceFactory, /expertiseItemCount:\s*number/)

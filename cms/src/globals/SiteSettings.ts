@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { authenticated, publishedOrAuthenticated } from '../access/publishedOnly'
 import { mediaField, textField, textareaField } from '../fields/common'
+import { triggerPagesDeployAfterChange } from '../hooks/triggerPagesDeploy'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -10,6 +11,9 @@ export const SiteSettings: GlobalConfig = {
     read: publishedOrAuthenticated,
     readVersions: authenticated,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [triggerPagesDeployAfterChange],
   },
   fields: [
     {
