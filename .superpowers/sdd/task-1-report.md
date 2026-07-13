@@ -38,3 +38,35 @@ DONE
 
 1. `node scripts/test-healthstrat-defaults.mjs` - passed: `healthstrat defaults coverage ok`.
 2. `npm run test:payload-content` - passed: defaults coverage and payload mapping coverage.
+
+## Canonical Defaults Fidelity Repair
+
+### Status
+
+DONE
+
+### Root Cause
+
+- The service factory supplied shared SEO and strategic-outcome copy while service invocations omitted visible nested expertise details and several page-specific section values.
+- About, expertise, and contact defaults used structurally valid but rewritten, incomplete, or invented content, so non-empty coverage could not detect divergence from the root HTML.
+
+### Changes
+
+- Replaced the rewritten expertise hero, regional work, why cards, CTA, images, and SEO fallbacks with exact visible values and image paths from `expertise.html`.
+- Replaced contact image, punctuation, form labels, and submit text with the visible values from `contact.html`.
+- Added the About eyebrow and founder heading/teaching note, restored the four-card leadership group, and kept the five additional credentials grouped separately.
+- Removed the generic service defaults factory and populated all five service defaults independently with page-specific introductions, strengths, achievements, expertise card details and images, approaches, audiences, reasons, outcomes, CTA copy, and SEO fallbacks.
+- Added exact regression assertions for all reviewer findings, representative page-specific service content, and non-empty SEO title, description, and social image values on every required page.
+- Left `scripts/test-payload-mapping.mjs` unchanged because the existing scoped identifier coverage remains sufficient and Task 4 mapping is out of scope.
+
+### TDD Evidence
+
+1. Added the exact fidelity assertions before changing defaults.
+2. `node scripts/test-healthstrat-defaults.mjs` failed as expected with `aboutUsPage.leadershipProfile.items must contain exactly 4 items` and actual count `3`.
+3. After replacing the defaults, the focused test passed with `healthstrat defaults coverage ok`.
+
+### Verification
+
+1. `node scripts/test-healthstrat-defaults.mjs` - passed.
+2. `npm run test:payload-content` - passed; both defaults and payload mapping tests completed successfully.
+3. `git diff --check` - passed with no whitespace errors.
