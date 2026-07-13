@@ -673,20 +673,63 @@ export interface HealthcareStrategyAndTransformationPage {
     heading: string;
     subheading: string;
     description: string;
-    items?:
-      | {
-          title: string;
-          image: number | Media;
-          description: string;
-          includes?:
-            | {
-                title: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
+    items: {
+      card1: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card2: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card3: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card4: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card5: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+    };
   };
   approach: {
     heading: string;
@@ -799,20 +842,74 @@ export interface ClinicalGovernanceAndQualityPage {
     heading: string;
     subheading: string;
     description: string;
-    items?:
-      | {
-          title: string;
-          image: number | Media;
-          description: string;
-          includes?:
-            | {
-                title: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
+    items: {
+      card1: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card2: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card3: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card4: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card5: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card6: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+    };
   };
   approach: {
     heading: string;
@@ -925,20 +1022,85 @@ export interface NursingAndWorkforceDevelopmentPage {
     heading: string;
     subheading: string;
     description: string;
-    items?:
-      | {
-          title: string;
-          image: number | Media;
-          description: string;
-          includes?:
-            | {
-                title: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
+    items: {
+      card1: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card2: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card3: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card4: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card5: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card6: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card7: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+    };
   };
   approach: {
     heading: string;
@@ -1051,20 +1213,63 @@ export interface InnovationAndDesignThinkingPage {
     heading: string;
     subheading: string;
     description: string;
-    items?:
-      | {
-          title: string;
-          image: number | Media;
-          description: string;
-          includes?:
-            | {
-                title: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
+    items: {
+      card1: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card2: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card3: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card4: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card5: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+    };
   };
   approach: {
     heading: string;
@@ -1177,20 +1382,74 @@ export interface EducationAndTrainingPage {
     heading: string;
     subheading: string;
     description: string;
-    items?:
-      | {
-          title: string;
-          image: number | Media;
-          description: string;
-          includes?:
-            | {
-                title: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
+    items: {
+      card1: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card2: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card3: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card4: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card5: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+      card6: {
+        title: string;
+        image: number | Media;
+        description: string;
+        includes?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+      };
+    };
   };
   approach: {
     heading: string;
@@ -1702,16 +1961,71 @@ export interface HealthcareStrategyAndTransformationPageSelect<T extends boolean
         items?:
           | T
           | {
-              title?: T;
-              image?: T;
-              description?: T;
-              includes?:
+              card1?:
                 | T
                 | {
                     title?: T;
-                    id?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
                   };
-              id?: T;
+              card2?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card3?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card4?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card5?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
             };
       };
   approach?:
@@ -1850,16 +2164,84 @@ export interface ClinicalGovernanceAndQualityPageSelect<T extends boolean = true
         items?:
           | T
           | {
-              title?: T;
-              image?: T;
-              description?: T;
-              includes?:
+              card1?:
                 | T
                 | {
                     title?: T;
-                    id?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
                   };
-              id?: T;
+              card2?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card3?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card4?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card5?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card6?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
             };
       };
   approach?:
@@ -1998,16 +2380,97 @@ export interface NursingAndWorkforceDevelopmentPageSelect<T extends boolean = tr
         items?:
           | T
           | {
-              title?: T;
-              image?: T;
-              description?: T;
-              includes?:
+              card1?:
                 | T
                 | {
                     title?: T;
-                    id?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
                   };
-              id?: T;
+              card2?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card3?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card4?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card5?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card6?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card7?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
             };
       };
   approach?:
@@ -2146,16 +2609,71 @@ export interface InnovationAndDesignThinkingPageSelect<T extends boolean = true>
         items?:
           | T
           | {
-              title?: T;
-              image?: T;
-              description?: T;
-              includes?:
+              card1?:
                 | T
                 | {
                     title?: T;
-                    id?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
                   };
-              id?: T;
+              card2?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card3?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card4?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card5?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
             };
       };
   approach?:
@@ -2294,16 +2812,84 @@ export interface EducationAndTrainingPageSelect<T extends boolean = true> {
         items?:
           | T
           | {
-              title?: T;
-              image?: T;
-              description?: T;
-              includes?:
+              card1?:
                 | T
                 | {
                     title?: T;
-                    id?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
                   };
-              id?: T;
+              card2?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card3?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card4?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card5?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
+              card6?:
+                | T
+                | {
+                    title?: T;
+                    image?: T;
+                    description?: T;
+                    includes?:
+                      | T
+                      | {
+                          title?: T;
+                          id?: T;
+                        };
+                  };
             };
       };
   approach?:

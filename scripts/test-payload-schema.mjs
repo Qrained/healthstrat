@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
+import { healthstratDefaults } from '../src/content/healthstrat-defaults.mjs'
+
+const cmsPackage = JSON.parse(readFileSync('cms/package.json', 'utf8'))
+assert.equal(cmsPackage.scripts?.['seed:healthstrat'], undefined)
+assert.ok(
+  !Object.values(cmsPackage.scripts ?? {}).some((command) => command.includes('seed-healthstrat')),
+  'CMS package scripts must not expose the retired generic Pages seed',
+)
+
+const retiredSeed = readFileSync('cms/src/scripts/seed-healthstrat.ts', 'utf8')
+assert.doesNotMatch(retiredSeed, /collection:\s*['"]pages['"]/)
+
 const media = readFileSync('cms/src/collections/Media.ts', 'utf8')
 assert.match(media, /name:\s*'alt'[\s\S]*required:\s*true/)
 assert.match(media, /name:\s*'internalImageName'/)
@@ -76,6 +88,16 @@ for (const source of [...globalSources.slice(0, 4), globalSources.at(-1)]) {
 assert.match(serviceFactory, /publishedOrAuthenticated/)
 assert.match(serviceFactory, /drafts:\s*true/)
 assert.match(serviceFactory, /max:\s*20/)
+assert.match(serviceFactory, /includeCounts:\s*readonly number\[\]/)
+assert.match(serviceFactory, /includeCounts\.map\(\(includeCount, index\)\s*=>/)
+assert.match(
+  serviceFactory,
+  /fixedArray\(\s*['"]includes['"]\s*,\s*['"]Included items['"]\s*,\s*includeCount\s*,\s*includeCount/,
+)
+assert.doesNotMatch(
+  serviceFactory,
+  /fixedArray\(\s*['"]includes['"]\s*,\s*['"]Included items['"]\s*,\s*1\s*,\s*12/,
+)
 
 const siteSettings = globalSources[0]
 for (const tab of [
@@ -112,11 +134,25 @@ for (const [field, label, rows] of [
   )
 }
 
-for (const [index, rows] of [5, 6, 7, 5, 6].entries()) {
-  assert.match(
-    globalSources[index + 4],
-    new RegExp(`expertiseCardCount:\\s*${rows}`),
-    `${fixedGlobals[index + 4][1]} must use expertiseCardCount ${rows}`,
+const serviceDefaults = [
+  healthstratDefaults.services.healthcareStrategyAndTransformation,
+  healthstratDefaults.services.clinicalGovernanceAndQuality,
+  healthstratDefaults.services.nursingAndWorkforceDevelopment,
+  healthstratDefaults.services.innovationAndDesignThinking,
+  healthstratDefaults.services.educationAndTraining,
+]
+
+for (const [index, defaults] of serviceDefaults.entries()) {
+  const source = globalSources[index + 4]
+  const includeCountsMatch = source.match(/includeCounts:\s*\[([^\]]+)\]/)
+  assert.ok(includeCountsMatch, `${fixedGlobals[index + 4][1]} must configure includeCounts`)
+
+  const actualIncludeCounts = includeCountsMatch[1].split(',').map((value) => Number(value.trim()))
+  const expectedIncludeCounts = defaults.expertiseCards.items.map((card) => card.includes.length)
+  assert.deepEqual(
+    actualIncludeCounts,
+    expectedIncludeCounts,
+    `${fixedGlobals[index + 4][1]} includeCounts must match its expertise card defaults`,
   )
 }
 

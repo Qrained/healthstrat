@@ -54,6 +54,22 @@ Implementation complete with tooling concerns documented below.
 - Full `npx tsc --project cms/tsconfig.json --pretty false` now reports only the pre-existing `cms/src/scripts/seed-healthstrat.ts` references to the removed `pages` collection. That file is outside Task 3 ownership and is scheduled for replacement by the fixed-Global seed task. The Task 3 Global modules compile cleanly in isolation.
 - Deploy-hook behavior and idempotent fixed-Global seeding are not introduced here; they belong to later tasks in the approved implementation plan.
 
+## Review Fixes
+
+- Removed the obsolete `seed:healthstrat` package command.
+- Quarantined `cms/src/scripts/seed-healthstrat.ts` as an inert module with no `pages` collection operations; the fixed-Global seed remains owned by Task 5.
+- Replaced the shared `1-12` expertise include limits with per-service `includeCounts` derived from the canonical defaults.
+- Changed service expertise `items` to a fixed group of named card groups so every card can own an `includes` array with equal card-specific `minRows` and `maxRows`.
+- Extended `scripts/test-payload-schema.mjs` to reject an active generic Pages seed, reject broad include limits, require exact count mapping in the factory, and compare every service's configured counts with its defaults.
+- Regenerated `cms/src/payload-types.ts`; the Payload import map required no changes.
+
+## Review Verification
+
+- `node scripts/test-payload-schema.mjs`: pass (`payload schema ok`).
+- `npm run cms:types`: pass; Cloudflare and Payload types regenerated.
+- `npm exec payload generate:importmap` from `cms`: pass (`No new imports found, skipping writing import map`).
+- `npx tsc --project cms/tsconfig.json --pretty false`: pass with no diagnostics.
+
 ## Files
 
 - Modified `cms/src/payload.config.ts`

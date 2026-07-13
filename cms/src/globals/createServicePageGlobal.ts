@@ -1,11 +1,11 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { authenticated, publishedOrAuthenticated } from '../access/publishedOnly'
 import { fixedArray, mediaField, textField, textareaField } from '../fields/common'
 
 type ServicePageOptions = {
   approachParagraphCount: number
-  expertiseCardCount: number
+  includeCounts: readonly number[]
   label: string
   outcomeCount: number
   slug: string
@@ -19,11 +19,23 @@ const titleAndDescriptionFields = [
 
 export function createServicePageGlobal({
   approachParagraphCount,
-  expertiseCardCount,
+  includeCounts,
   label,
   outcomeCount,
   slug,
 }: ServicePageOptions): GlobalConfig {
+  const expertiseCardFields: Field[] = includeCounts.map((includeCount, index) => ({
+    name: `card${index + 1}`,
+    type: 'group',
+    label: `Expertise card ${index + 1}`,
+    fields: [
+      textField('title', 'Title', true),
+      mediaField('image', 'Image', true),
+      textField('description', 'Description', true),
+      fixedArray('includes', 'Included items', includeCount, includeCount, titleField),
+    ],
+  }))
+
   return {
     slug,
     label,
@@ -86,12 +98,12 @@ export function createServicePageGlobal({
               textField('heading', 'Heading', true),
               textareaField('subheading', 'Subheading', true),
               textareaField('description', 'Description', true),
-              fixedArray('items', 'Expertise cards', expertiseCardCount, expertiseCardCount, [
-                textField('title', 'Title', true),
-                mediaField('image', 'Image', true),
-                textField('description', 'Description', true),
-                fixedArray('includes', 'Included items', 1, 12, titleField),
-              ]),
+              {
+                name: 'items',
+                type: 'group',
+                label: 'Expertise cards',
+                fields: expertiseCardFields,
+              },
             ],
           },
           {
