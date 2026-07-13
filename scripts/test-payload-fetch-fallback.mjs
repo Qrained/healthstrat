@@ -26,8 +26,9 @@ try {
       return {
         ok: true,
         json: async () => ({
-          header: { homeMenuLabel: 'Start', aboutUsMenuLabel: null },
+          header: { homeMenuLabel: '', aboutUsMenuLabel: null },
           footer: null,
+          testBoolean: false,
         }),
       }
     }
@@ -35,7 +36,11 @@ try {
     return {
       ok: true,
       json: async () => ({
-        hero: { mainHeading: 'Published heading', primaryButtonLabel: null },
+        hero: {
+          mainHeading: 'Published heading',
+          primaryButtonLabel: null,
+          credentials: [],
+        },
         intro: null,
       }),
     }
@@ -47,7 +52,8 @@ try {
     'https://cms.example.com/api/globals/home-page?draft=false&depth=2',
   ])
   assert.equal(publishedResult.source, 'payload')
-  assert.equal(publishedResult.siteSettings.header.homeMenuLabel, 'Start')
+  assert.equal(publishedResult.siteSettings.header.homeMenuLabel, '')
+  assert.equal(publishedResult.siteSettings.testBoolean, false)
   assert.equal(
     publishedResult.siteSettings.header.aboutUsMenuLabel,
     healthstratDefaults.siteSettings.header.aboutUsMenuLabel,
@@ -58,6 +64,7 @@ try {
     publishedResult.page.hero.primaryButtonLabel,
     healthstratDefaults.homePage.hero.primaryButtonLabel,
   )
+  assert.deepEqual(publishedResult.page.hero.credentials, [])
   assert.deepEqual(publishedResult.page.intro, healthstratDefaults.homePage.intro)
 
   console.log('payload fetch fallback ok')

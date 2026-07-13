@@ -1,4 +1,6 @@
-import { parse, serialize } from 'parse5'
+import { defaultTreeAdapter, parse, serialize } from 'parse5'
+
+const htmlNamespace = 'http://www.w3.org/1999/xhtml'
 
 const sharedMapping = {
   'healthstrat-shared-header-logo': { type: 'image', path: 'siteSettings.header.websiteLogo' },
@@ -68,13 +70,35 @@ const pageMappings = {
     'healthstrat-about-hero-heading': { type: 'text', path: 'page.pageHero.pageHeading' },
     'healthstrat-about-hero-subheading': { type: 'text', path: 'page.pageHero.pageSubheading' },
   },
-  '/expertise': {},
-  '/health-care-strategy-transformation': {},
-  '/clinical-governance-quality': {},
-  '/nursing-workforce-development': {},
-  '/innovation-design-thinking': {},
-  '/education-training': {},
-  '/contact': {},
+  '/expertise': {
+    'healthstrat-expertise-hero-heading': { type: 'text', path: 'page.heroIntroduction.heading' },
+    'healthstrat-expertise-hero-subheading': { type: 'text', path: 'page.heroIntroduction.subheading' },
+  },
+  '/health-care-strategy-transformation': {
+    'healthstrat-service-strategy-header-page-label': { type: 'text', path: 'page.serviceHeader.pageLabel' },
+    'healthstrat-service-strategy-header-service-title': { type: 'text', path: 'page.serviceHeader.serviceTitle' },
+  },
+  '/clinical-governance-quality': {
+    'healthstrat-service-clinical-header-page-label': { type: 'text', path: 'page.serviceHeader.pageLabel' },
+    'healthstrat-service-clinical-header-service-title': { type: 'text', path: 'page.serviceHeader.serviceTitle' },
+  },
+  '/nursing-workforce-development': {
+    'healthstrat-service-nursing-header-page-label': { type: 'text', path: 'page.serviceHeader.pageLabel' },
+    'healthstrat-service-nursing-header-service-title': { type: 'text', path: 'page.serviceHeader.serviceTitle' },
+  },
+  '/innovation-design-thinking': {
+    'healthstrat-service-innovation-header-page-label': { type: 'text', path: 'page.serviceHeader.pageLabel' },
+    'healthstrat-service-innovation-header-service-title': { type: 'text', path: 'page.serviceHeader.serviceTitle' },
+  },
+  '/education-training': {
+    'healthstrat-service-education-header-page-label': { type: 'text', path: 'page.serviceHeader.pageLabel' },
+    'healthstrat-service-education-header-service-title': { type: 'text', path: 'page.serviceHeader.serviceTitle' },
+  },
+  '/contact': {
+    'healthstrat-contact-hero-heading': { type: 'text', path: 'page.pageHero.heading' },
+    'healthstrat-contact-hero-subheading': { type: 'text', path: 'page.pageHero.subheading' },
+    'healthstrat-contact-hero-description': { type: 'text', path: 'page.pageHero.description' },
+  },
 }
 
 function normalizeRoutePath(routePath) {
@@ -109,12 +133,47 @@ function collectElementsById(node, elementsById) {
   for (const child of node.childNodes || []) collectElementsById(child, elementsById)
 }
 
+function findElement(node, predicate) {
+  if (node.tagName && predicate(node)) return node
+
+  for (const child of node.childNodes || []) {
+    const match = findElement(child, predicate)
+    if (match) return match
+  }
+
+  return undefined
+}
+
+function appendElement(parent, tagName) {
+  const element = defaultTreeAdapter.createElement(tagName, htmlNamespace, [])
+  defaultTreeAdapter.appendChild(parent, element)
+  return element
+}
+
 function applyText(node, value) {
-  node.childNodes = [{
-    nodeName: '#text',
-    value: String(value),
-    parentNode: node,
-  }]
+  const textNodes = []
+
+  function collectTextNodes(current) {
+    if (current.nodeName === '#text') {
+      textNodes.push(current)
+      return
+    }
+
+    for (const child of current.childNodes || []) collectTextNodes(child)
+  }
+
+  collectTextNodes(node)
+  if (textNodes.length === 0) return false
+
+  const directTextNode = node.childNodes?.find((child) => child.nodeName === '#text')
+  const replacementNode = directTextNode || textNodes[0]
+  replacementNode.value = String(value)
+
+  for (const textNode of textNodes) {
+    if (textNode !== replacementNode) textNode.value = ''
+  }
+
+  return true
 }
 
 function applyImage(node, value) {
@@ -143,11 +202,49 @@ export function applyStableContent(html, mapping, values) {
     if (!node || value === null || value === undefined) continue
 
     if (config.type === 'text') {
-      applyText(node, value)
-      changed = true
+      changed = applyText(node, value) || changed
     }
     if (config.type === 'image') changed = applyImage(node, value) || changed
   }
 
   return changed ? serialize(document) : html
+}
+
+export function applySeoMetadata(html, {
+  title,
+  description,
+  canonicalUrl,
+  socialImageUrl,
+}) {
+  const document = parse(html)
+  const head = findElement(document, (node) => node.tagName === 'head')
+  if (!head) return html
+
+  const titleNode = findElement(head, (node) => node.tagName === 'title') || appendElement(head, 'title')
+  titleNode.childNodes = []
+  defaultTreeAdapter.appendChild(titleNode, defaultTreeAdapter.createTextNode(String(title)))
+
+  const metadata = [
+    { tagName: 'meta', match: ['name', 'description'], attrs: { name: 'description', content: description } },
+    { tagName: 'link', match: ['rel', 'canonical'], attrs: { rel: 'canonical', href: canonicalUrl } },
+    { tagName: 'meta', match: ['property', 'og:type'], attrs: { property: 'og:type', content: 'website' } },
+    { tagName: 'meta', match: ['property', 'og:title'], attrs: { property: 'og:title', content: title } },
+    { tagName: 'meta', match: ['property', 'og:description'], attrs: { property: 'og:description', content: description } },
+    { tagName: 'meta', match: ['property', 'og:url'], attrs: { property: 'og:url', content: canonicalUrl } },
+    { tagName: 'meta', match: ['property', 'og:image'], attrs: { property: 'og:image', content: socialImageUrl } },
+    { tagName: 'meta', match: ['name', 'twitter:card'], attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+    { tagName: 'meta', match: ['name', 'twitter:title'], attrs: { name: 'twitter:title', content: title } },
+    { tagName: 'meta', match: ['name', 'twitter:description'], attrs: { name: 'twitter:description', content: description } },
+  ]
+
+  for (const { tagName, match, attrs } of metadata) {
+    const node = findElement(
+      head,
+      (candidate) => candidate.tagName === tagName && getAttribute(candidate, match[0])?.value === match[1],
+    ) || appendElement(head, tagName)
+
+    for (const [name, value] of Object.entries(attrs)) setAttribute(node, name, value)
+  }
+
+  return serialize(document)
 }

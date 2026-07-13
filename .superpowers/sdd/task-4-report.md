@@ -35,3 +35,20 @@ DONE
 
 - Root HTML does not yet contain all stable IDs documented for later integration. Task 4 intentionally leaves absent IDs unchanged and does not redesign or broadly rewrite source HTML.
 - `npm install` continues to report 9 existing audit findings (1 low, 1 moderate, 7 high); dependency audit remediation was outside this task.
+
+## Review Fix
+
+- Added stable `healthstrat-*` IDs to representative existing hero/header elements on all nine required root HTML pages. The HTML changes add attributes only and do not change visible copy, classes, layout, section order, styling, or scripts.
+- Added page-specific mappings for Expertise, all five service routes, and Contact. Every required route now has tested visible page content mapping; Home and About hero mappings are backed by real root-page IDs.
+- Updated text mapping to retain nested elements and icons, write replacement copy into the first direct text node when available (or the first descendant text node), and clear remaining text nodes without removing their wrappers.
+- Added `resolveSeoMetadata()` with nullish fallback so published empty SEO strings are preserved.
+- Replaced raw SEO string interpolation with parse5-based title, meta, canonical, Open Graph, and Twitter metadata updates.
+- Strengthened tests to inspect all nine root pages, require page-specific route mappings, render representative published content through every route, preserve nested markup, safely retain hostile SEO text as data, and preserve fetched empty strings, `false`, and empty arrays.
+
+### Review Fix Verification
+
+- `node scripts/test-payload-fetch-fallback.mjs` - pass (`payload fetch fallback ok`)
+- `node scripts/test-payload-mapping.mjs` - pass (`payload mapping document coverage ok`)
+- `npm run test:payload-content` - pass (defaults, fetch fallback, and mapping suites)
+- `npm run build` - pass (13 static pages generated)
+- `git diff --check` - pass (no whitespace errors)

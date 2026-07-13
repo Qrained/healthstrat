@@ -4,8 +4,10 @@ import path from 'node:path';
 import {
   loadHealthstratPageData,
   payloadPageRoutes,
+  resolveSeoMetadata,
 } from '../lib/payload-globals.mjs';
 import {
+  applySeoMetadata,
   applyStableContent,
   getHealthstratStableMapping,
 } from '../lib/stable-html-mapper.mjs';
@@ -76,16 +78,12 @@ const pathname = routePath === '/' ? routePath : `${routePath}/`;
 const pageData = payloadPageRoutes[routePath]
   ? await loadHealthstratPageData(routePath)
   : undefined;
-const fallbackMeta = pageMeta[file] || {
+const fallbackMeta = pageMeta[file] ?? {
   title: 'HealthStrat | Healthcare Strategy & Transformation Consultancy',
   description:
     'HealthStrat supports healthcare organisations with strategy, clinical governance, workforce development, education, innovation, and transformation advisory.',
 };
-const publishedSeo = pageData?.source === 'payload' ? pageData.page.seo : undefined;
-const meta = {
-  title: publishedSeo?.metaTitle || fallbackMeta.title,
-  description: publishedSeo?.metaDescription || fallbackMeta.description,
-};
+const meta = resolveSeoMetadata(pageData, fallbackMeta);
 const canonicalUrl = `${siteUrl}${pathname}`;
 const ctaButtonPages = new Set([
   'about.html',
@@ -339,23 +337,12 @@ html = html
   .replaceAll('src="assets/', 'src="/assets/')
   .replaceAll('data-src="assets/', 'data-src="/assets/');
 
-html = html.replace(/<title>.*?<\/title>/i, `<title>${meta.title}</title>`);
-
-const metaTags = `
-    <meta name="description" content="${meta.description}">
-    <link rel="canonical" href="${canonicalUrl}">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="${meta.title}">
-    <meta property="og:description" content="${meta.description}">
-    <meta property="og:url" content="${canonicalUrl}">
-    <meta property="og:image" content="${siteUrl}/assets/img/healthstrat/generated/global-hero-healthcare-transformation.webp">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${meta.title}">
-    <meta name="twitter:description" content="${meta.description}">`;
-
-if (!html.includes('name="description"')) {
-  html = html.replace('</head>', `${metaTags}\n  </head>`);
-}
+html = applySeoMetadata(html, {
+  title: meta.title,
+  description: meta.description,
+  canonicalUrl,
+  socialImageUrl: `${siteUrl}/assets/img/healthstrat/generated/global-hero-healthcare-transformation.webp`,
+});
 
 if (file === 'index.html') {
   html = html.replace(

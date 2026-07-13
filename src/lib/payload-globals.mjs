@@ -68,6 +68,14 @@ async function fetchPublishedGlobal(payloadUrl, globalSlug, fetchImpl) {
   return response.json()
 }
 
+export function resolveSeoMetadata(pageData, fallbackMeta) {
+  const publishedSeo = pageData?.source === 'payload' ? pageData.page.seo : undefined
+  return {
+    title: publishedSeo?.metaTitle ?? fallbackMeta.title,
+    description: publishedSeo?.metaDescription ?? fallbackMeta.description,
+  }
+}
+
 export async function loadHealthstratPageData(routePath, fetchImpl = fetch) {
   const route = payloadPageRoutes[normalizeRoutePath(routePath)]
   if (!route) throw new Error(`No fixed Payload Global is configured for route "${routePath}"`)
