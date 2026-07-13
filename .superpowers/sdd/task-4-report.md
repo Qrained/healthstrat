@@ -52,3 +52,21 @@ DONE
 - `npm run test:payload-content` - pass (defaults, fetch fallback, and mapping suites)
 - `npm run build` - pass (13 static pages generated)
 - `git diff --check` - pass (no whitespace errors)
+
+## Review Fix 2: Core Frontend Integration
+
+- Added a published-only content integration boundary. When page loading returns `source: 'defaults'`, the mapper returns the original root HTML byte-for-byte and does not rewrite fallback content.
+- Updated text mapping to replace only the first direct text node, or one suitable descendant text node when no direct text node exists. Nested spans, strong elements, icons, and their remaining text are preserved.
+- Reduced active shared and page mappings to targets backed by actual root HTML IDs. Every configured mapping target is now present in every route file that receives it.
+- Added stable IDs to existing header, footer, contact, hero, and page-image elements across all nine required root HTML files. These HTML changes add `id` attributes only.
+- Added active page text and image mappings for Home, About, Expertise, all five service pages, and Contact. Background images using `data-src` are supported without introducing invalid `src` attributes on non-image elements.
+- Expanded tests to parse all nine root HTML documents, require every configured mapping ID, exercise published text and image values on every route, preserve nested markup, and prove the default Home hero retains its original `Strategy` span and heading markup.
+- Retained the existing parse5 SEO metadata path and regression coverage for nullish fallback, valid empty published strings, and escaped hostile title/description values.
+
+### Review Fix 2 Verification (2026-07-14)
+
+- `node scripts/test-payload-fetch-fallback.mjs` - exit 0; `payload fetch fallback ok`.
+- `node scripts/test-payload-mapping.mjs` - exit 0; `payload mapping document coverage ok`.
+- `npm run test:payload-content` - exit 0; defaults coverage, fetch fallback, and mapping suites all passed.
+- `npm run build` - exit 0; optimized 53 image assets and generated 13 static pages.
+- `git diff --check` - exit 0; no whitespace errors. Git emitted LF-to-CRLF working-copy warnings only.

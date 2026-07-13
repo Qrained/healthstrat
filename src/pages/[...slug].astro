@@ -8,7 +8,7 @@ import {
 } from '../lib/payload-globals.mjs';
 import {
   applySeoMetadata,
-  applyStableContent,
+  applyPublishedStableContent,
   getHealthstratStableMapping,
 } from '../lib/stable-html-mapper.mjs';
 
@@ -317,7 +317,7 @@ const expertiseCtaButtonStyles = `    <style id="healthstrat-expertise-cta-butto
 let html = fs.readFileSync(pagePath, 'utf-8');
 
 if (pageData) {
-  html = applyStableContent(
+  html = applyPublishedStableContent(
     html,
     getHealthstratStableMapping(routePath),
     pageData,

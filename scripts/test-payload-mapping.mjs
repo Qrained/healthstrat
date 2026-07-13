@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { parse } from 'parse5'
+import { healthstratDefaults } from '../src/content/healthstrat-defaults.mjs'
 import {
+  applyPublishedStableContent,
   applyStableContent,
   getHealthstratStableMapping,
 } from '../src/lib/stable-html-mapper.mjs'
@@ -139,8 +141,28 @@ const nestedMapped = applyStableContent(
 )
 assert.match(nestedMapped, /<i class="icon"><\/i>/)
 assert.match(nestedMapped, /<span class="label">New nested label<\/span>/)
-assert.match(nestedMapped, /<span class="accent"><\/span>/)
-assert.doesNotMatch(nestedMapped, /Old label|Old |\>accent\<| ending/)
+assert.match(nestedMapped, /New split heading<span class="accent">accent<\/span> ending/)
+assert.doesNotMatch(nestedMapped, /Old label|Old /)
+
+const nestedWithoutText = '<main><button id="icon-only"><i class="icon"></i><span class="label"><strong>Old nested label</strong></span></button></main>'
+const nestedWithoutTextMapped = applyStableContent(
+  nestedWithoutText,
+  { 'icon-only': { type: 'text', path: 'label' } },
+  { label: 'New deeply nested label' },
+)
+assert.match(nestedWithoutTextMapped, /<i class="icon"><\/i>/)
+assert.match(nestedWithoutTextMapped, /<span class="label"><strong>New deeply nested label<\/strong><\/span>/)
+
+const backgroundImageHtml = '<div id="background-image" class="keep" data-src="/old.webp" role="img" aria-label="Old alt"></div>'
+const backgroundImageMapped = applyStableContent(
+  backgroundImageHtml,
+  { 'background-image': { type: 'image', path: 'image' } },
+  { image: { url: '/new-background.webp', alt: 'New background alt' } },
+)
+assert.match(backgroundImageMapped, /class="keep"/)
+assert.match(backgroundImageMapped, /data-src="\/new-background.webp"/)
+assert.match(backgroundImageMapped, /aria-label="New background alt"/)
+assert.doesNotMatch(backgroundImageMapped, /\ssrc="/)
 
 const noOpHtml = '<main><p class="untouched">Original formatting</p></main>'
 assert.equal(
@@ -165,6 +187,7 @@ const routeExpectations = {
     mappings: {
       'healthstrat-about-hero-heading': 'page.pageHero.pageHeading',
       'healthstrat-about-hero-subheading': 'page.pageHero.pageSubheading',
+      'healthstrat-about-hero-image': 'page.pageHero.image',
     },
   },
   '/expertise': {
@@ -172,6 +195,7 @@ const routeExpectations = {
     mappings: {
       'healthstrat-expertise-hero-heading': 'page.heroIntroduction.heading',
       'healthstrat-expertise-hero-subheading': 'page.heroIntroduction.subheading',
+      'healthstrat-expertise-areas-image': 'page.areasOfExpertiseImage',
     },
   },
   '/health-care-strategy-transformation': {
@@ -179,6 +203,7 @@ const routeExpectations = {
     mappings: {
       'healthstrat-service-strategy-header-page-label': 'page.serviceHeader.pageLabel',
       'healthstrat-service-strategy-header-service-title': 'page.serviceHeader.serviceTitle',
+      'healthstrat-service-strategy-intro-image': 'page.serviceIntroduction.image',
     },
   },
   '/clinical-governance-quality': {
@@ -186,6 +211,7 @@ const routeExpectations = {
     mappings: {
       'healthstrat-service-clinical-header-page-label': 'page.serviceHeader.pageLabel',
       'healthstrat-service-clinical-header-service-title': 'page.serviceHeader.serviceTitle',
+      'healthstrat-service-clinical-intro-image': 'page.serviceIntroduction.image',
     },
   },
   '/nursing-workforce-development': {
@@ -193,6 +219,7 @@ const routeExpectations = {
     mappings: {
       'healthstrat-service-nursing-header-page-label': 'page.serviceHeader.pageLabel',
       'healthstrat-service-nursing-header-service-title': 'page.serviceHeader.serviceTitle',
+      'healthstrat-service-nursing-intro-image': 'page.serviceIntroduction.image',
     },
   },
   '/innovation-design-thinking': {
@@ -200,6 +227,7 @@ const routeExpectations = {
     mappings: {
       'healthstrat-service-innovation-header-page-label': 'page.serviceHeader.pageLabel',
       'healthstrat-service-innovation-header-service-title': 'page.serviceHeader.serviceTitle',
+      'healthstrat-service-innovation-intro-image': 'page.serviceIntroduction.image',
     },
   },
   '/education-training': {
@@ -207,6 +235,7 @@ const routeExpectations = {
     mappings: {
       'healthstrat-service-education-header-page-label': 'page.serviceHeader.pageLabel',
       'healthstrat-service-education-header-service-title': 'page.serviceHeader.serviceTitle',
+      'healthstrat-service-education-intro-image': 'page.serviceIntroduction.image',
     },
   },
   '/contact': {
@@ -215,6 +244,7 @@ const routeExpectations = {
       'healthstrat-contact-hero-heading': 'page.pageHero.heading',
       'healthstrat-contact-hero-subheading': 'page.pageHero.subheading',
       'healthstrat-contact-hero-description': 'page.pageHero.description',
+      'healthstrat-contact-intro-image': 'page.contactIntroduction.image',
     },
   },
 }
@@ -226,10 +256,25 @@ for (const [route, expectation] of Object.entries(routeExpectations)) {
     Object.values(routeMapping).some(({ path }) => path.startsWith('page.')),
     `route mapping for ${route} must contain page-specific content`,
   )
+  assert.ok(
+    Object.values(routeMapping).some(({ type, path }) => type === 'text' && path.startsWith('page.')),
+    `route mapping for ${route} must contain page-specific text`,
+  )
+  assert.ok(
+    Object.values(routeMapping).some(({ type, path }) => type === 'image' && path.startsWith('page.')),
+    `route mapping for ${route} must contain a page-specific image`,
+  )
 
   const rootHtml = await readFile(new URL(`../${expectation.file}`, import.meta.url), 'utf8')
+  const rootDocument = parse(rootHtml)
+  const rootIds = new Set()
+  collectIds(rootDocument, rootIds)
+
+  for (const id of Object.keys(routeMapping)) {
+    assert.ok(rootIds.has(id), `${expectation.file} is missing configured mapping target ${id}`)
+  }
+
   for (const [id, path] of Object.entries(expectation.mappings)) {
-    assert.ok(rootHtml.includes(`id="${id}"`), `${expectation.file} is missing ${id}`)
     assert.deepEqual(routeMapping[id], { type: id.endsWith('-image') ? 'image' : 'text', path })
   }
 
@@ -245,7 +290,35 @@ for (const [route, expectation] of Object.entries(routeExpectations)) {
     mappedRootHtml.includes(publishedValue),
     `${expectation.file} did not render published content through ${representativeId}`,
   )
+
+  const [imageId, imagePath] = Object.entries(expectation.mappings)
+    .find(([id]) => id.endsWith('-image'))
+  const mappedRootImage = applyStableContent(
+    rootHtml,
+    { [imageId]: routeMapping[imageId] },
+    valueAtPath(imagePath, { url: '/published-route-image.webp', alt: 'Published route image' }),
+  )
+  assert.ok(
+    mappedRootImage.includes('/published-route-image.webp'),
+    `${expectation.file} did not render a published image through ${imageId}`,
+  )
 }
+
+const originalHomeHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+const fallbackMappedHome = applyPublishedStableContent(
+  originalHomeHtml,
+  getHealthstratStableMapping('/'),
+  {
+    source: 'defaults',
+    siteSettings: healthstratDefaults.siteSettings,
+    page: healthstratDefaults.homePage,
+  },
+)
+assert.equal(fallbackMappedHome, originalHomeHtml)
+assert.match(
+  fallbackMappedHome,
+  /<h1 id="healthstrat-home-hero-main-heading"[^>]*>Transforming Healthcare Systems Through <span>Strategy<\/span>, Clinical Leadership &amp; Transformation<\/h1>/,
+)
 
 const homeMapping = getHealthstratStableMapping('/')
 assert.deepEqual(homeMapping['healthstrat-home-hero-main-heading'], {
@@ -317,6 +390,12 @@ function valueAtPath(path, value) {
   current[keys.at(-1)] = value
   return root
 }
+
+function collectIds(node, ids) {
+  const id = node.attrs?.find((item) => item.name === 'id')?.value
+  if (id) ids.add(id)
+  for (const child of node.childNodes || []) collectIds(child, ids)
+}
 collectSeoElements(seoDocument)
 
 const titleNode = seoElements.find((node) => node.tagName === 'title')
@@ -345,7 +424,7 @@ assert.equal(
 assert.match(seoMapped, /<main id="content">Keep me<\/main>/)
 
 assert.match(astroRoute, /loadHealthstratPageData/)
-assert.match(astroRoute, /applyStableContent/)
+assert.match(astroRoute, /applyPublishedStableContent/)
 assert.match(astroRoute, /resolveSeoMetadata/)
 assert.match(astroRoute, /applySeoMetadata/)
 assert.doesNotMatch(astroRoute, /\/api\/pages/)
