@@ -6,6 +6,7 @@ import { triggerPagesDeployAfterChange } from '../hooks/triggerPagesDeploy'
 
 type ServicePageOptions = {
   approachParagraphCount: number
+  dbName: string
   expertiseItemCount: number
   includeCounts: readonly number[]
   label: string
@@ -21,6 +22,7 @@ const titleAndDescriptionFields = [
 
 export function createServicePageGlobal({
   approachParagraphCount,
+  dbName,
   expertiseItemCount,
   includeCounts,
   label,
@@ -29,6 +31,7 @@ export function createServicePageGlobal({
 }: ServicePageOptions): GlobalConfig {
   return {
     slug,
+    dbName,
     label,
     admin: {
       group: 'Service Pages',

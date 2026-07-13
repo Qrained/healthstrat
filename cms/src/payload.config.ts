@@ -25,7 +25,9 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const realpath = (value: string) => (fs.existsSync(value) ? fs.realpathSync(value) : undefined)
 const isCLI = process.argv.some((value) => realpath(value)?.endsWith(path.join('payload', 'bin.js')))
+const useLocalBindings = process.env.PAYLOAD_USE_LOCAL_BINDINGS === 'true'
 const isNextBuild =
+  useLocalBindings ||
   process.argv.includes('build') &&
   process.argv.some((value) => realpath(value)?.endsWith(path.join('next', 'dist', 'bin', 'next')))
 const isProduction = process.env.NODE_ENV === 'production'
@@ -33,7 +35,7 @@ const payloadSecret =
   process.env.PAYLOAD_SECRET ||
   (process.env.NODE_ENV === 'production' ? '' : 'healthstrat-local-dev-secret-change-before-production')
 const cloudflare =
-  isCLI || isNextBuild || !isProduction
+  isCLI || useLocalBindings || isNextBuild || !isProduction
     ? await getCloudflareContextFromWrangler()
     : await getCloudflareContext({ async: true })
 

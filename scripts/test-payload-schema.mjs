@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 import { healthstratDefaults } from '../src/content/healthstrat-defaults.mjs'
 
@@ -33,6 +33,34 @@ assert.match(common, /maxRows/)
 const config = readFileSync('cms/src/payload.config.ts', 'utf8')
 assert.doesNotMatch(config, /\bPages\b/)
 assert.match(config, /collections:\s*\[\s*Users\s*,\s*Media\s*\]/)
+
+const migrationFiles = readdirSync('cms/src/migrations').filter((file) => file.endsWith('_initial.ts'))
+assert.equal(migrationFiles.length, 1, 'CMS must keep one current initial migration')
+const migration = readFileSync(`cms/src/migrations/${migrationFiles[0]}`, 'utf8')
+for (const retiredPattern of [
+  'CREATE TABLE \\`pages',
+  'pages_editable',
+  'pages_blocks',
+  '\\`pages_id\\`',
+  'REFERENCES \\`pages\\`',
+]) {
+  assert.ok(!migration.includes(retiredPattern), `Migration must not include ${retiredPattern}`)
+}
+assert.ok(migration.includes('\\`internal_image_name\\` text'), 'Migration must include media.internalImageName')
+for (const fixedTable of [
+  'site_settings',
+  'home_page',
+  'about_us_page',
+  'our_expertise_page',
+  'svc_strategy',
+  'svc_clinical',
+  'svc_nursing',
+  'svc_innovation',
+  'svc_education',
+  'contact_us_page',
+]) {
+  assert.ok(migration.includes('CREATE TABLE \\`' + fixedTable + '\\`'), `Migration must create ${fixedTable}`)
+}
 
 const fixedGlobals = [
   ['cms/src/globals/SiteSettings.ts', 'SiteSettings', 'site-settings'],
