@@ -122,6 +122,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   `)
   await db.run(sql`CREATE INDEX IF NOT EXISTS \`payload_migrations_updated_at_idx\` ON \`payload_migrations\` (\`updated_at\`);`)
   await db.run(sql`CREATE INDEX IF NOT EXISTS \`payload_migrations_created_at_idx\` ON \`payload_migrations\` (\`created_at\`);`)
+  const siteSettingsInfo = (await db.run(sql`PRAGMA table_info(\`site_settings\`);`)) as {
+    results?: Array<{ name?: string }>
+  }
+  const siteSettingsColumns = new Set(siteSettingsInfo.results?.map((column) => column.name))
+  if (siteSettingsColumns.size > 0 && !siteSettingsColumns.has('header_website_logo_id')) {
+    await db.run(sql`ALTER TABLE \`site_settings\` RENAME TO \`site_settings_legacy_20260713\`;`)
+  }
   await db.run(sql`CREATE TABLE IF NOT EXISTS \`site_settings\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`header_website_logo_id\` integer,
