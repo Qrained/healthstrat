@@ -247,10 +247,17 @@ async function fillMissingFields(
 }
 
 async function seedGlobal(payload: Payload, definition: SeedDefinition): Promise<boolean> {
+  console.log(`Checking: ${definition.slug}`)
   const current = (await payload.findGlobal({
     slug: definition.slug,
     depth: 0,
     draft: true,
+    overrideAccess: true,
+  })) as unknown as DataRecord
+  const published = (await payload.findGlobal({
+    slug: definition.slug,
+    depth: 0,
+    draft: false,
     overrideAccess: true,
   })) as unknown as DataRecord
   const result = await fillMissingFields(payload, definition.config.fields, current, definition.defaults)
@@ -260,11 +267,13 @@ async function seedGlobal(payload: Payload, definition: SeedDefinition): Promise
     return false
   }
 
+  const hasPublishedContent = !isMissing(published.createdAt) || !isMissing(published.updatedAt)
+
   await payload.updateGlobal({
     slug: definition.slug,
     data: result.data,
     depth: 0,
-    draft: current._status === 'draft' || result.incomplete,
+    draft: (hasPublishedContent && current._status === 'draft') || result.incomplete,
     overrideAccess: true,
   })
   const suffix = result.incomplete ? ' as draft (required media unavailable)' : ''
@@ -284,3 +293,4 @@ async function main(): Promise<void> {
 }
 
 await main()
+process.exit(0)
