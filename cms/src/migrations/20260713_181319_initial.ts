@@ -46,12 +46,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX IF NOT EXISTS \`media_updated_at_idx\` ON \`media\` (\`updated_at\`);`)
   await db.run(sql`CREATE INDEX IF NOT EXISTS \`media_created_at_idx\` ON \`media\` (\`created_at\`);`)
   await db.run(sql`CREATE UNIQUE INDEX IF NOT EXISTS \`media_filename_idx\` ON \`media\` (\`filename\`);`)
-  try {
+  const mediaInfo = (await db.run(sql`PRAGMA table_info(\`media\`);`)) as {
+    results?: Array<{ name?: string }>
+  }
+  const mediaColumns = new Set(mediaInfo.results?.map((column) => column.name))
+  if (!mediaColumns.has('internal_image_name')) {
     await db.run(sql`ALTER TABLE \`media\` ADD COLUMN \`internal_image_name\` text;`)
-  } catch (error) {
-    if (!(error instanceof Error) || !/duplicate column name/i.test(error.message)) {
-      throw error
-    }
   }
   await db.run(sql`CREATE TABLE IF NOT EXISTS \`payload_kv\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
