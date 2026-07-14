@@ -260,14 +260,25 @@ async function seedGlobal(payload: Payload, definition: SeedDefinition): Promise
     draft: false,
     overrideAccess: true,
   })) as unknown as DataRecord
+  const hasPublishedContent = !isMissing(published.createdAt) || !isMissing(published.updatedAt)
   const result = await fillMissingFields(payload, definition.config.fields, current, definition.defaults)
 
   if (!result.changed) {
+    if (!hasPublishedContent && !result.incomplete && (!isMissing(current.createdAt) || !isMissing(current.updatedAt))) {
+      await payload.updateGlobal({
+        slug: definition.slug,
+        data: current,
+        depth: 0,
+        draft: false,
+        overrideAccess: true,
+      })
+      console.log(`Published existing seed draft: ${definition.slug}`)
+      return true
+    }
+
     console.log(`Unchanged: ${definition.slug}`)
     return false
   }
-
-  const hasPublishedContent = !isMissing(published.createdAt) || !isMissing(published.updatedAt)
 
   await payload.updateGlobal({
     slug: definition.slug,
