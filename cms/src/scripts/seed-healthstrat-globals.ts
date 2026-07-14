@@ -169,6 +169,17 @@ function getArrayRowDefaults(row: unknown, onlyFieldName?: string): DataRecord {
   return isRecord(row) ? row : onlyFieldName ? { [onlyFieldName]: row } : {}
 }
 
+function getSingleEditableFieldName(fields: Field[]): string | undefined {
+  const editableNames = fields
+    .map((field) => getFieldName(field))
+    .filter(
+      (name): name is string =>
+        typeof name === 'string' && name.length > 0 && name !== 'id' && !name.startsWith('_'),
+    )
+
+  return editableNames.length === 1 ? editableNames[0] : undefined
+}
+
 async function fillMissingFields(
   payload: Payload,
   fields: Field[],
@@ -206,23 +217,25 @@ async function fillMissingFields(
     const currentValue = current[name]
     const defaultValue = defaults[name]
 
-    if (field.type === 'array' && Array.isArray(defaultValue) && Array.isArray(currentValue)) {
-      const onlyFieldName = field.fields.length === 1 ? getFieldName(field.fields[0]) : undefined
-      let arrayChanged = false
-      const rows = await Promise.all(
-        defaultValue.map(async (rowDefault, index) => {
-          const currentRow = isRecord(currentValue[index]) ? currentValue[index] : {}
-          const result = await fillMissingFields(
-            payload,
-            field.fields,
-            currentRow,
-            getArrayRowDefaults(rowDefault, onlyFieldName),
-          )
-          incomplete ||= result.incomplete
-          if (result.changed) arrayChanged = true
-          return result.changed ? { ...currentRow, ...result.data } : currentRow
-        }),
-      )
+    if (field.type === 'array' && Array.isArray(defaultValue)) {
+      const onlyFieldName = getSingleEditableFieldName(field.fields)
+      const currentRows = Array.isArray(currentValue) ? currentValue : []
+      let arrayChanged = !Array.isArray(currentValue) || currentRows.length !== defaultValue.length
+      const rows: DataRecord[] = []
+
+      for (const [index, rowDefault] of defaultValue.entries()) {
+        const currentRow = isRecord(currentRows[index]) ? currentRows[index] : {}
+        const result = await fillMissingFields(
+          payload,
+          field.fields,
+          currentRow,
+          getArrayRowDefaults(rowDefault, onlyFieldName),
+        )
+        incomplete ||= result.incomplete
+        if (result.changed) arrayChanged = true
+        rows.push(result.changed ? { ...currentRow, ...result.data } : currentRow)
+      }
+
       if (arrayChanged) {
         data[name] = rows
         changed = true
@@ -255,14 +268,6 @@ async function fillMissingFields(
       continue
     }
 
-    if (field.type === 'array' && Array.isArray(defaultValue)) {
-      const result = await normalizeArrayRows(payload, field.fields, defaultValue)
-      data[name] = result.rows
-      incomplete ||= result.incomplete
-      changed = true
-      continue
-    }
-
     data[name] = defaultValue
     changed = true
   }
@@ -284,14 +289,14 @@ async function seedGlobal(payload: Payload, definition: SeedDefinition): Promise
     draft: false,
     overrideAccess: true,
   })) as unknown as DataRecord
-  const hasPublishedContent = !isMissing(published.createdAt) || !isMissing(published.updatedAt)
+  const hasPublishedContent = published._status === 'published'
   const result = await fillMissingFields(payload, definition.config.fields, current, definition.defaults)
 
   if (!result.changed) {
     if (!hasPublishedContent && !result.incomplete && (!isMissing(current.createdAt) || !isMissing(current.updatedAt))) {
       await payload.updateGlobal({
         slug: definition.slug,
-        data: current,
+        data: { ...current, _status: 'published' },
         depth: 0,
         draft: false,
         overrideAccess: true,
@@ -304,11 +309,13 @@ async function seedGlobal(payload: Payload, definition: SeedDefinition): Promise
     return false
   }
 
+  const saveAsDraft = (hasPublishedContent && current._status === 'draft') || result.incomplete
+
   await payload.updateGlobal({
     slug: definition.slug,
-    data: result.data,
+    data: { ...current, ...result.data, _status: saveAsDraft ? 'draft' : 'published' },
     depth: 0,
-    draft: (hasPublishedContent && current._status === 'draft') || result.incomplete,
+    draft: saveAsDraft,
     overrideAccess: true,
   })
   const suffix = result.incomplete ? ' as draft (required media unavailable)' : ''

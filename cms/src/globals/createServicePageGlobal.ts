@@ -109,7 +109,7 @@ export function createServicePageGlobal({
                     const rowIndex = path.at(-2)
 
                     if (typeof rowIndex !== 'number') {
-                      return 'Unable to determine the expertise card position.'
+                      return true
                     }
 
                     const expectedCount = includeCounts[rowIndex]
