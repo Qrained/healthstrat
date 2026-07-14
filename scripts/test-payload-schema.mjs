@@ -59,7 +59,10 @@ for (const fixedTable of [
   'svc_education',
   'contact_us_page',
 ]) {
-  assert.ok(migration.includes('CREATE TABLE \\`' + fixedTable + '\\`'), `Migration must create ${fixedTable}`)
+  assert.ok(
+    migration.includes('CREATE TABLE IF NOT EXISTS \\`' + fixedTable + '\\`'),
+    `Migration must create ${fixedTable}`,
+  )
 }
 
 const fixedGlobals = [
