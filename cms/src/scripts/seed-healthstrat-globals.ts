@@ -154,11 +154,7 @@ async function normalizeArrayRows(
   const onlyFieldName = fields.length === 1 ? getFieldName(fields[0]) : undefined
   const results = await Promise.all(
     defaults.map(async (row) => {
-      const rowDefaults = isRecord(row)
-        ? row
-        : onlyFieldName
-          ? { [onlyFieldName]: row }
-          : {}
+      const rowDefaults = getArrayRowDefaults(row, onlyFieldName)
       const result = await fillMissingFields(payload, fields, {}, rowDefaults)
       return result
     }),
@@ -167,6 +163,10 @@ async function normalizeArrayRows(
     incomplete: results.some((result) => result.incomplete),
     rows: results.map((result) => result.data),
   }
+}
+
+function getArrayRowDefaults(row: unknown, onlyFieldName?: string): DataRecord {
+  return isRecord(row) ? row : onlyFieldName ? { [onlyFieldName]: row } : {}
 }
 
 async function fillMissingFields(
@@ -205,6 +205,30 @@ async function fillMissingFields(
 
     const currentValue = current[name]
     const defaultValue = defaults[name]
+
+    if (field.type === 'array' && Array.isArray(defaultValue) && Array.isArray(currentValue)) {
+      const onlyFieldName = field.fields.length === 1 ? getFieldName(field.fields[0]) : undefined
+      let arrayChanged = false
+      const rows = await Promise.all(
+        defaultValue.map(async (rowDefault, index) => {
+          const currentRow = isRecord(currentValue[index]) ? currentValue[index] : {}
+          const result = await fillMissingFields(
+            payload,
+            field.fields,
+            currentRow,
+            getArrayRowDefaults(rowDefault, onlyFieldName),
+          )
+          incomplete ||= result.incomplete
+          if (result.changed) arrayChanged = true
+          return result.changed ? { ...currentRow, ...result.data } : currentRow
+        }),
+      )
+      if (arrayChanged) {
+        data[name] = rows
+        changed = true
+      }
+      continue
+    }
 
     if (field.type === 'group') {
       const groupCurrent = isRecord(currentValue) ? currentValue : {}
