@@ -42,6 +42,7 @@ export default function UndoLastChange() {
     if (blocked.current) return window.alert('Save or discard your edits before using Undo.')
     setBusy(true)
     const url = '/api/globals/' + encodeURIComponent(globalSlug) + '/versions'
+    let sent = false
     try {
       const [now, old] = await history(url)
       if (!old) return window.alert('Undo needs two consecutive published versions. Check Versions for earlier content or a saved draft.')
@@ -51,7 +52,7 @@ export default function UndoLastChange() {
       const prompt = [
         'Restore the entire ' + globalSlug.replaceAll('-', ' ') + '?',
         'Current: ' + stamp(now) + '\nRestore: ' + stamp(old),
-        'Current → Previous', ...diff.slice(0, 3),
+        'Now → After restore', ...diff.slice(0, 3),
         ...(diff.length > 3 ? ['Plus ' + (diff.length - 3) + ' more changes.'] : []),
         'OK restores and publishes the previous version in the CMS. Cancel keeps the current version.'
       ].join('\n\n')
@@ -61,14 +62,22 @@ export default function UndoLastChange() {
           latest.updatedAt !== now.updatedAt || target.updatedAt !== old.updatedAt) {
         return window.alert('The content changed. Refresh and check Versions before trying again.')
       }
+      sent = true
       const response = await fetch(url + '/' + encodeURIComponent(old.id), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
       })
-      if (!response.ok || (await response.json()).doc?._status !== 'published') throw Error()
+      if (!response.ok) throw Error('HTTP ' + response.status)
+      const [saved] = await history(url)
+      if (!saved || saved.id === now.id || changes(saved.version, old.version).length) {
+        throw Error('Published content could not be confirmed')
+      }
       window.alert('Previous version restored in the CMS. Rebuild the website to show the change.')
       window.location.reload()
-    } catch {
-      window.alert('Could not verify the version. Check Versions before trying again.')
+    } catch (error) {
+      console.error('Undo verification', error)
+      window.alert(sent
+        ? 'The restore may already have worked. Refresh and check the page before using Undo again.'
+        : 'Could not check page history. No restore was requested.')
     } finally {
       setBusy(false)
     }
@@ -77,5 +86,5 @@ export default function UndoLastChange() {
   return createElement('button', {
     type: 'button', onClick: undo, disabled: busy,
     style: { color: 'inherit', background: 'transparent', border: '1px solid var(--theme-elevation-250)', borderRadius: 4, padding: '7px 10px', cursor: busy ? 'wait' : 'pointer' }
-  }, busy ? 'Checking…' : 'Undo Last Change')
+  }, busy ? 'Checking…' : 'Restore Previous Version')
 }
