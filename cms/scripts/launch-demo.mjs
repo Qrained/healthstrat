@@ -21,8 +21,31 @@ if (!result.success || result.results[0].n !== 1) throw Error('Expected exactly 
 delete process.env.PAYLOAD_USE_LOCAL_BINDINGS
 delete process.env.PAYLOAD_USE_WRANGLER_CONTEXT
 delete process.env.HEALTHSTRAT_DEMO_SEED
-run(cli('@opennextjs/cloudflare','opennextjs-cloudflare'), 'build')
-run('scripts/fix-windows-wasm.mjs')
+function remoteRows(sql) {
+  const [reply] = JSON.parse(execFileSync(process.execPath,
+    [wrangler,'d1','execute',db.database_name,'--remote','--command',sql,'--json'],{encoding:'utf8'}))
+  if (!reply?.success) throw Error('Demo D1 schema check failed')
+  return reply.results
+}
+function ensureMediaSchema(query) {
+  const columns = () => query('PRAGMA table_info(media);').map(row => row.name.toLowerCase())
+  const before = columns()
+  if (!['id','filename','internal_image_name'].every(name => before.includes(name))) {
+    throw Error('Unexpected media schema. No changes made.')
+  }
+  if (!before.includes('_objectkey')) {
+    query('ALTER TABLE media ADD COLUMN "_objectkey" TEXT;')
+    if (!columns().includes('_objectkey')) throw Error('Media column verification failed')
+    console.log('Added and verified media._objectkey')
+  } else console.log('Media schema already ready')
+}
+if (process.argv.includes('--resume') && fs.existsSync('.open-next/worker.js') &&
+    fs.existsSync('.open-next/assets/_next/static/chunks')) {
+  console.log('Reusing the previous OpenNext build')
+} else {
+  run(cli('@opennextjs/cloudflare','opennextjs-cloudflare'), 'build')
+  run('scripts/fix-windows-wasm.mjs')
+}
 const chunks = '.open-next/assets/_next/static/chunks'
 const found = fs.readdirSync(chunks,{recursive:true}).some(name =>
   name.endsWith('.js') && fs.readFileSync(chunks+'/'+name,'utf8').includes('data-hs-password'))
@@ -32,6 +55,7 @@ console.log('Password controls found in client bundle')
 // Seed only through the isolated proxy. Do not fire hooks during import.
 const folder = '.open-next/seed'
 fs.mkdirSync(folder,{recursive:true})
+ensureMediaSchema(remoteRows)
 db.remote = true
 config.r2_buckets[0].remote = true
 config.main = '../worker.js'
