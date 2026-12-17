@@ -13,7 +13,7 @@ for(const file of files){
   if(file.endsWith('.html')){
     out=out.replace(/<!-- Google Tag Manager(?: \(noscript\))? -->[\s\S]*?<!-- End Google Tag Manager(?: \(noscript\))? -->/gi,'')
       .replace(/<a\b([^>]*?)href=["'](?:mailto:|tel:|https?:\/\/wa\.me\/)[^"']*["']/gi,'<a$1aria-disabled="true"')
-      .replace(/<form\b[^>]*>/gi,tag=>tag+'<p role="note">Portfolio demo. This form does not send messages.</p><fieldset disabled style="border:0;padding:0;margin:0;min-width:0">')
+      .replace(/<form\b[^>]*>/gi,tag=>tag+'<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">')
       .replace(/<\/form>/gi,'</fieldset></form>')
       .replace(/<body\b[^>]*>/i,tag=>tag+'<script>document.addEventListener("submit",function(e){e.preventDefault();e.stopImmediatePropagation()},true)</script>')
     if(out.includes('GTM-5KQ6BZ6D')) throw Error('Tracking still present in '+file)
