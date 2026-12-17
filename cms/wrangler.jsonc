@@ -1,9 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "healthstrat-payload-cms",
+  "name": "healthstrat-demo-cms",
   "workers_dev": true,
-  "preview_urls": true,
+  "preview_urls": false,
   "compatibility_date": "2026-07-13",
   "compatibility_flags": [
     "nodejs_compat",
@@ -16,19 +16,18 @@
   "d1_databases": [
     {
       "binding": "D1",
-      "database_id": "7db9d4c6-045a-41c7-9d95-1ea58cdbde24",
-      "database_name": "healthstrat-payload",
-      "remote": true
+      "database_id": "4cb88ea3-a081-4cc5-9e57-2d846cf22702",
+      "database_name": "healthstrat-demo-db"
     }
   ],
   "r2_buckets": [
     {
       "binding": "R2",
-      "bucket_name": "healthstrat-payload-media"
+      "bucket_name": "healthstrat-demo-media"
     }
   ],
   "vars": {
-    "FRONTEND_URL": "https://healthstratconsulting.com",
+    "FRONTEND_URL": "https://healthstrat-demo.pages.dev",
     "PAYLOAD_LOG_LEVEL": "info"
   }
 }
