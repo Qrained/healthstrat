@@ -5,24 +5,25 @@ import { usePathname } from 'next/navigation'
 
 function enhance(form, fields) {
   const setup = fields.length === 2
+  const placements = []
   const note = document.createElement('div')
   note.setAttribute('role', 'alert')
   note.style.cssText = 'margin:0 0 16px;border-inline-start:3px solid #ed846e;padding:10px 14px;background:#ed846e18;line-height:1.5'
   function report(message) {
     note.hidden = !message
     note.textContent = message
+    requestAnimationFrame(() => placements.forEach(place => place()))
   }
   report('')
-  form.prepend(note)
+  fields[0].parentElement.before(note)
   const restore = fields.map((field, i) => {
     const parent = field.parentElement
-    const position = parent.style.position
+    field.dataset.hsPassword = 'true'
     const padding = field.style.paddingRight
-    if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative'
     field.style.paddingRight = '52px'
     const button = document.createElement('button')
     button.type = 'button'
-    button.style.cssText = 'position:absolute;display:grid;place-items:center;width:36px;height:36px;padding:0;background:transparent;border:0;color:inherit;cursor:pointer;z-index:2;border-radius:6px'
+    button.style.cssText = 'position:fixed;display:grid;place-items:center;width:36px;height:36px;padding:0;background:transparent;border:0;color:var(--theme-text, #888);cursor:pointer;z-index:2147483000;border-radius:6px'
     function draw(visible) {
       field.type = visible ? 'text' : 'password'
       button.title = (visible ? 'Hide ' : 'Show ') + (i ? 'confirmation password' : 'password')
@@ -31,19 +32,29 @@ function enhance(form, fields) {
     }
     draw(false)
     button.onclick = () => draw(field.type === 'password')
-    parent.append(button)
-    const resize = new ResizeObserver(() => {
-      button.style.left = field.offsetLeft + field.offsetWidth - 40 + 'px'
-      button.style.top = field.offsetTop + field.offsetHeight / 2 - 18 + 'px'
-    })
+    document.body.append(button)
+    function place() {
+      const rect = field.getBoundingClientRect()
+      button.style.display = rect.width && rect.height ? 'grid' : 'none'
+      button.style.left = rect.right - 40 + 'px'
+      button.style.top = rect.top + rect.height / 2 - 18 + 'px'
+    }
+    placements.push(place)
+    const resize = new ResizeObserver(place)
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
     resize.observe(field)
     resize.observe(parent)
     return () => {
+      placements.splice(placements.indexOf(place), 1)
       resize.disconnect()
       button.remove()
       field.type = 'password'
       field.style.paddingRight = padding
-      parent.style.position = position
+      delete field.dataset.hsPassword
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
     }
   })
 
@@ -90,9 +101,12 @@ function enhance(form, fields) {
   })
   requests.observe({entryTypes:['resource']})
   const alerts = new MutationObserver(records => {
-    if (start === Infinity || note.textContent) return
+    if (note.textContent) return
     for (const record of records) for (const node of record.addedNodes) {
-      if (node.textContent?.includes('Something went wrong')) failure()
+      if (node.textContent?.trim() === 'Something went wrong.') {
+        if (start === Infinity) start = performance.now()
+        failure()
+      }
     }
   })
   alerts.observe(document.body, {childList:true, subtree:true})
@@ -113,17 +127,25 @@ export default function AdminLayout({children}) {
   useEffect(() => {
     if (!/^\/admin\/(create-first-user|login)\/?$/.test(path)) return
     let cleanup
+    let current = []
     const observer = new MutationObserver(attach)
     function attach() {
-      const form = document.querySelector('input[type=password]')?.form
-      const fields = Array.from(form?.querySelectorAll('input[type=password]') || [])
-      if (fields.length !== (path.includes('create-first-user') ? 2 : 1)) return
-      observer.disconnect()
+      const fields = Array.from(document.querySelectorAll('input[type=password],input[data-hs-password]'))
+        .filter(input => input.getBoundingClientRect().width > 0 && getComputedStyle(input).visibility !== 'hidden')
+        .slice(0, path.includes('create-first-user') ? 2 : 1)
+      if (current.length === fields.length && fields.every((field, i) => current[i] === field)) return
+      cleanup?.()
+      cleanup = undefined
+      current = fields
+      if (!fields.length) return
+      const form = fields[0].closest('form') || document.body
       cleanup = enhance(form, fields)
     }
-    observer.observe(document.body, {childList:true, subtree:true})
+    observer.observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['type','class','hidden']})
+    window.addEventListener('load', attach)
     attach()
     return () => {
+      window.removeEventListener('load', attach)
       observer.disconnect()
       cleanup?.()
     }
