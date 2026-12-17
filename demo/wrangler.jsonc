@@ -1,3 +1,4 @@
+// Workers Builds root is demo/. Publish only the fictional site in demo/site/.
 {
   "name": "healthstrat",
   "compatibility_date": "2026-05-22",
