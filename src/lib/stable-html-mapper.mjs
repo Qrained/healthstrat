@@ -13,6 +13,7 @@ const sharedMapping = {
 
 const pageMappings = {
   '/': {
+    'healthstrat-home-services-label': { type: 'text', path: 'page.services.eyebrowLabel' },
     'healthstrat-home-hero-main-heading': { type: 'text', path: 'page.hero.mainHeading' },
     'healthstrat-home-hero-image': { type: 'image', path: 'page.hero.heroImage' },
   },
@@ -87,6 +88,9 @@ function setAttribute(node, name, value) {
 function collectElementsById(node, elementsById) {
   const id = getAttribute(node, 'id')?.value
   if (id) elementsById.set(id, node)
+  if (node.tagName === 'h1' && getAttribute(node, 'class')?.value.split(/\s+/).includes('cs_healthstrat_services_label')) {
+    elementsById.set('healthstrat-home-services-label', node)
+  }
 
   for (const child of node.childNodes || []) collectElementsById(child, elementsById)
 }
@@ -137,7 +141,11 @@ function applyText(node, value) {
 }
 
 function applyImage(node, value) {
-  const src = value?.url ?? value?.src
+  let src = value?.url ?? value?.src
+  const cms = import.meta.env?.PAYLOAD_URL || process.env.PAYLOAD_URL
+  if (cms && typeof src === 'string' && src.startsWith('/api/media/')) {
+    src = new URL(src, cms).href
+  }
   let changed = false
   if (src !== null && src !== undefined) {
     const sourceAttribute = getAttribute(node, 'data-src') ? 'data-src' : 'src'
