@@ -70,6 +70,8 @@ const cloudflareLogger = {
 } as any
 
 export default buildConfig({
+  // Match the PBKDF2 limit on Cloudflare Workers, including during local setup.
+  auth: { passwordHashIterations: 100000 },
   admin: {
     user: Users.slug,
     importMap: {
