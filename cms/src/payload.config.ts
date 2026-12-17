@@ -42,6 +42,15 @@ const cloudflare =
 
 const createLog =
   (level: string, fn: typeof console.log) => (objOrMsg: object | string, msg?: string) => {
+    // Drizzle errors include SQL parameters, including authentication material.
+    if (level === 'error' || level === 'fatal') {
+      const err = typeof objOrMsg === 'object' && objOrMsg && 'err' in objOrMsg ? objOrMsg.err : objOrMsg
+      const cause = err instanceof Error ? err.cause : undefined
+      const detail = cause instanceof Error ? cause.message : ''
+      const category = detail.match(/no such (?:column|table)|has no column named|UNIQUE constraint failed|NOT NULL constraint failed|SQLITE_BUSY/i)?.[0]
+      fn(JSON.stringify({ level, msg: category || 'CMS operation failed', type: err instanceof Error ? err.name : 'Error' }))
+      return
+    }
     if (typeof objOrMsg === 'string') {
       fn(JSON.stringify({ level, msg: objOrMsg }))
     } else {
