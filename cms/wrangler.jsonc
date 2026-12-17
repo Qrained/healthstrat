@@ -27,7 +27,7 @@
     }
   ],
   "vars": {
-    "FRONTEND_URL": "https://healthstrat-demo.pages.dev",
+    "FRONTEND_URL": "https://healthstrat.nurarinaqistinah.workers.dev",
     "PAYLOAD_LOG_LEVEL": "info"
   }
 }
