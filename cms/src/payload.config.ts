@@ -124,6 +124,9 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
     ({ getPlatformProxy }) =>
       getPlatformProxy({
+        ...(process.env.HEALTHSTRAT_DEMO_SEED === '1'
+          ? { configPath: path.resolve('.open-next/seed/wrangler.json') }
+          : {}),
         // Build workers must not share the local CMS SQLite files.
         // Dev and Payload CLI commands still use Wrangler's persistent state.
         persist: !(isProduction && isNextBuild && !isCLI),
