@@ -102,7 +102,8 @@ export async function loadHealthstratPageData(routePath, fetchImpl = fetch) {
       siteSettings: mergeNullish(healthstratDefaults.siteSettings, siteSettings),
       page: mergeNullish(defaultPage, page),
     }
-  } catch {
+  } catch (error) {
+    if (process.env.HEALTHSTRAT_REQUIRE_CMS === '1') throw error
     return {
       source: 'defaults',
       siteSettings: healthstratDefaults.siteSettings,
