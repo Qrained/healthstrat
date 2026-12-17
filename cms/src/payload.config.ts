@@ -79,7 +79,22 @@ export default buildConfig({
     InnovationAndDesignThinkingPage,
     EducationAndTrainingPage,
     ContactUsPage,
-  ],
+  ].map(global => ({
+    ...global,
+    admin: {
+      ...global.admin,
+      components: {
+        ...global.admin?.components,
+        elements: {
+          ...global.admin?.components?.elements,
+          beforeDocumentControls: [
+            ...(global.admin?.components?.elements?.beforeDocumentControls ?? []),
+            '/components/UndoLastChange',
+          ],
+        },
+      },
+    },
+  })),
   cors: [process.env.FRONTEND_URL || 'http://localhost:4321'],
   editor: lexicalEditor(),
   secret: payloadSecret,
