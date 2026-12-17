@@ -283,6 +283,10 @@ async function seedGlobal(payload: Payload, definition: SeedDefinition): Promise
     draft: true,
     overrideAccess: true,
   })) as unknown as DataRecord
+  if (process.env.HEALTHSTRAT_DEMO_SEED === '1' && (current.createdAt || current.updatedAt)) {
+    console.log('Preserving existing content:', definition.slug)
+    return false
+  }
   const published = (await payload.findGlobal({
     slug: definition.slug,
     depth: 0,
