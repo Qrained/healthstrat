@@ -115,6 +115,9 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
     ({ getPlatformProxy }) =>
       getPlatformProxy({
+        // Build workers must not share the local CMS SQLite files.
+        // Dev and Payload CLI commands still use Wrangler's persistent state.
+        persist: !(isProduction && isNextBuild && !isCLI),
         remoteBindings: isProduction && !isNextBuild,
       } satisfies GetPlatformProxyOptions),
   )
